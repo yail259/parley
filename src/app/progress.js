@@ -75,3 +75,28 @@ export function betterRun(a, b) {
   if (!valid(b)) return a;
   return b.best / b.total > a.best / a.total ? b : a;
 }
+
+// ---------- levels ----------
+// Each hand-written lesson has three levels (engine TIERS): learn is always open, practice opens once learn is cleared,
+// pressure once practice is. A save from before levels counts a lesson played as learn cleared.
+const TIER_IDS = ['learn', 'practice', 'pressure'];
+export function tierStatus(state, unitId) {
+  const l = state && state.lessons ? state.lessons[unitId] : null;
+  const cleared = new Set(l && Array.isArray(l.cleared) ? l.cleared : []);
+  if (l && l.plays > 0) cleared.add('learn');
+  const out = {};
+  TIER_IDS.forEach((t, i) => { out[t] = { open: i === 0 || cleared.has(TIER_IDS[i - 1]), cleared: cleared.has(t) }; });
+  return { ...out, stars: TIER_IDS.filter((t) => cleared.has(t)).length };
+}
+// The level to offer first: the lowest open one not yet cleared, else the highest.
+export function suggestedTier(state, unitId) {
+  const t = tierStatus(state, unitId);
+  return TIER_IDS.find((x) => t[x].open && !t[x].cleared) || 'pressure';
+}
+export const endingsFound = (state, unitId) => { const l = state && state.lessons ? state.lessons[unitId] : null; return l && Array.isArray(l.endings) ? l.endings : []; };
+
+// A topic's final talk (a lesson with boss: true) stays shut until every other lesson of the topic has been played.
+export function bossLocked(state, topic, lesson) {
+  if (!lesson || !lesson.boss) return false;
+  return topic.lessons.some((x) => x !== lesson && !x.boss && !lessonResult(state, x.id).played);
+}

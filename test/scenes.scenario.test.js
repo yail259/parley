@@ -60,6 +60,7 @@ test('every hand-written lesson goes out to a file and comes back the same', () 
     const plain = (m) => canon({ ...m, scene: m.scene || null, speaker: m.speaker || 'Maya', options: m.options.map(({ honest, ...o }) => (honest === false ? { ...o, honest } : o)) });
     assert.deepEqual(lesson.moves.map(plain), l.moves.map(plain), l.id);
     assert.deepEqual(lesson.brief, l.brief);
+    for (const k of ['endings', 'meters', 'otherSide', 'start']) assert.deepEqual(canon(lesson[k]), canon(l[k]), l.id + ' ' + k);
   }
 });
 

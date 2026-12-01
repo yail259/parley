@@ -1,6 +1,7 @@
 // The prompt a player pastes into any AI chat to write a scenario file with it, and the example file.
-// The example is the friends lesson "The $400 from the trip", written out by the same code that reads files, so it is always valid.
-import example from './friends/lesson1.js';
+// The example is the friends lesson "The $400 from the trip" as a straight line (example.js), written out by the same
+// code that reads files, so it is always valid. Branching is described as an optional extra.
+import example from './example.js';
 import { scenarioYaml } from './scenario.js';
 
 export const EXAMPLE_FILE = scenarioYaml(example);
@@ -89,6 +90,14 @@ Style
 - Leave out any name or detail I ask you to leave out.
 
 Before you reply, check: every move has exactly one best; every lead_ins key is an option id of the move before; every option that is not best has missed; quote any line that contains a colon followed by a space ("like: this"); no em dashes.
+
+OPTIONAL: BRANCHING
+If I ask for a scenario that branches, the same file can say where each reply leads and how it can end:
+- Give every move an id (id: budget). An option may say to: <move id> to jump there, or ends: <ending id> to end the talk.
+- meters: a list of { id, label, start }, like goodwill. An option's effects change them (effects: { goodwill: 1 }).
+- sets: flags a reply marks (sets: [found-money]). A move's next: [{ when: { has: [found-money] }, to: close }] picks where to go by state.
+- endings: 4 to 6 of { id, tone (great, good, mixed or bad), title, text, when }. The first whose when matches is how it ends; the last has no when.
+- A lead_ins key may name the move it came from as well: budget.a.
 
 If Parley shows errors when I upload the file, I will paste them back to you. Fix only what they name and send the whole file again.
 

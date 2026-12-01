@@ -10,6 +10,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isTree } from '../src/scenes/engine.js';
+import { treeLint } from '../src/scenes/treecheck.js';
+export { TONES, TREE_LIMITS } from '../src/scenes/treecheck.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = path.resolve(here, '..');
@@ -50,6 +53,7 @@ export function lint(lesson) {
   if (lesson.roles !== undefined && (!lesson.roles || typeof lesson.roles !== 'object' || Array.isArray(lesson.roles) || !Object.values(lesson.roles).every(text))) bad('roles must be a map of name to role, like { Dan: "a buyer" }');
   for (const [at, s] of strings(lesson, '')) if (DASH.test(s)) bad(at + ' has an em or en dash: "' + s.slice(0, 60) + '"');
   if (!Array.isArray(lesson.moves) || !lesson.moves.length) { bad('there are no moves'); return errs; }
+  const tree = isTree(lesson);
 
   lesson.moves.forEach((move, i) => {
     const m = 'move ' + (i + 1);
@@ -82,8 +86,13 @@ export function lint(lesson) {
       if (words(o.other) > LIMITS.other) bad(w + ': other is ' + words(o.other) + ' words (at most ' + LIMITS.other + ')');
       if (o.grade !== 'best' && !text(o.cross)) bad(w + ': cross is missing (every option that is not Best needs one)');
     }
+    // The options of one move are read side by side: no length tell. The longest may be at most twice the shortest.
+    const lens = opts.map((o) => words(o && o.say)).filter((n) => n > 0);
+    if (tree && lens.length && Math.max(...lens) > 2 * Math.min(...lens)) bad(m + ': the options run from ' + Math.min(...lens) + ' to ' + Math.max(...lens) + ' words (the longest may be at most twice the shortest)');
     // Lead-ins: from move 2 on, one for every option of the move before, and none for anything else.
+    // A tree checks its lead-ins against the moves that really lead in (treeLint, below).
     const leads = move.leadIns && typeof move.leadIns === 'object' ? move.leadIns : null;
+    if (tree) return;
     if (i === 0) {
       if (leads && Object.keys(leads).length) bad(m + ': the first move cannot have lead-ins');
       if (!text(move.maya)) bad(m + ': the first move needs a line to answer');
@@ -100,6 +109,7 @@ export function lint(lesson) {
       for (const id of prev) if (leads && !(id in leads)) bad(m + ': option ' + id + ' of move ' + i + ' has no lead-in');
     }
   });
+  if (tree) treeLint(lesson, bad);
   return errs;
 }
 
@@ -116,7 +126,7 @@ export function renderFull(lesson) {
   const out = ['# Lesson ' + lesson.n + ': ' + lesson.title, '', '**The skill: ' + lesson.skill + '**', '', ...lesson.brief.flatMap((p) => [p, ''])];
   lesson.moves.forEach((move, i) => {
     const who = speakerOf(move);
-    out.push('## Move ' + (i + 1), '', '*Wins: ' + move.wins + '.*', '');
+    out.push('## Move ' + (i + 1) + (move.id ? ' (' + move.id + ')' : ''), '', '*Wins: ' + move.wins + '.*', '');
     if (move.scene) out.push('*' + move.scene + '*', '');
     if (i === 0 || !move.leadIns) out.push('**' + who + ':** ' + q(move.maya), '');
     else {
@@ -128,6 +138,14 @@ export function renderFull(lesson) {
     for (const o of move.options) out.push('| ' + letter(o.id) + ' | ' + cell(o.say) + ' | ' + o.kind + ': ' + cell(o.approach) + ' | ' + gradeCell(o) + ' |');
     out.push('', '**' + who + ' answers**', '');
     for (const o of move.options) out.push('- ' + letter(o.id) + ': ' + q(o.reply));
+    if (isTree(lesson)) {
+      out.push('', '**Where each pick leads**', '');
+      for (const o of move.options) {
+        const fx = Object.entries(o.fx || {}).map(([k, v]) => k + (v > 0 ? ' +' : ' ') + v).join(', ');
+        const to = o.ends ? 'ends: ' + o.ends : o.to ? 'to ' + o.to : move.next ? 'by state: ' + move.next.map((n) => n.to).join(' / ') : 'the next move';
+        out.push('- ' + letter(o.id) + ': ' + to + (fx ? ' (' + fx + ')' : '') + (o.set && o.set.length ? ' sets ' + o.set.join(', ') : ''));
+      }
+    }
     out.push('', '**Coach, if this was your pick**', '');
     for (const o of move.options) out.push('- ' + letter(o.id) + ': ' + o.note);
     out.push('', '**Coach, on the other options**', '');
@@ -135,6 +153,12 @@ export function renderFull(lesson) {
     const crosses = move.options.filter((o) => o.grade !== 'best').map((o) => letter(o.id) + ' ' + q(o.cross || ''));
     out.push('', '**Debrief:** tick ' + q(move.tick) + '; crosses: ' + crosses.join('; '), '');
   });
+  if (Array.isArray(lesson.endings)) {
+    out.push('## Endings', '');
+    if (lesson.meters) out.push('Meters: ' + lesson.meters.map((m) => m.id + ' (' + m.label + ', starts ' + (m.start || 0) + ')').join(', '), '');
+    for (const e of lesson.endings) out.push('- **' + e.title + '** (' + e.id + ', ' + e.tone + (e.when ? ', when ' + JSON.stringify(e.when) : ', otherwise') + '): ' + e.text);
+    out.push('');
+  }
   out.push('## Debrief', '', 'On a perfect run: ' + lesson.debrief.allWon, '', 'Take with you: ' + lesson.debrief.takeaway, '');
   return out.join('\n');
 }

@@ -9,6 +9,9 @@ import { toneOf } from '../ui/Grade.jsx';
 import { debrief } from '../../scenes/engine.js';
 import { sceneByUnit } from '../../scenes/index.js';
 import { afterUnit } from '../lessons.js';
+import { endingsFound, tierStatus } from '../progress.js';
+import { clearsTier } from '../store.js';
+import { Meters } from './SceneRoom.jsx';
 import { store, POCKET_MAX } from '../store.js';
 import { go, replace } from '../router.js';
 import { paths } from '../routes.js';
@@ -52,7 +55,20 @@ export default function SceneDebrief(props) {
   const g = createMemo(() => goal(st().sessions, today, st().settings.dailyGoal));
   const [full, setFull] = createSignal(false, { ownedWrite: true });
 
+  const TIER_IDS = ['learn', 'practice', 'pressure'];
+  const tier = () => d().tier || 'learn';
+  const found = () => (d().ending ? endingsFound(st(), d().unitId).length : 0);
+  // What this run did for the lesson's levels: cleared the level it was played at, and opened the next.
+  const levelNote = () => {
+    if (!data()) return '';
+    const cleared = clearsTier(tier(), d().ending, d().won, d().total);
+    if (!cleared) return copy.tiers.names[tier()] + ': ' + copy.tiers.goal[tier()];
+    const nx = TIER_IDS[TIER_IDS.indexOf(tier()) + 1];
+    return copy.tiers.clearedNow(copy.tiers.names[tier()]) + (nx && tierStatus(st(), d().unitId)[nx].open ? ' ' + copy.tiers.unlocked(copy.tiers.names[nx]) : '');
+  };
   const mood = () => {
+    const e = d().ending;
+    if (e) return e.tone === 'great' ? 'cheer' : e.tone === 'good' ? 'best' : e.tone === 'mixed' ? 'fine' : 'costly';
     const c = d().counts;
     if (c.best === 0 || c.notHonest > 0) return 'costly';
     if (c.costly === 0 && c.fine === 0) return 'cheer';
@@ -90,9 +106,19 @@ export default function SceneDebrief(props) {
         <div class="debrief__top">
           <Coach size={96} mood={mood()} />
           <div class="debrief__result">
+            <Show when={d().ending}><p class={['eyebrow', 'ending__tone', 'tone-' + d().ending.tone]}>{copy.endings.tones[d().ending.tone]}</p></Show>
             <h2 class="debrief__headline">{d().headline}</h2>
           </div>
         </div>
+
+        <Show when={d().ending}>
+          <div class={['ending', 'tone-' + d().ending.tone]}>
+            <p class="ending__text">{d().ending.text}</p>
+            <p class="ending__found">{copy.endings.found(found(), d().ending.of)}</p>
+          </div>
+        </Show>
+        <Meters meters={d().meters} />
+        <p class="levelnote">{levelNote()}</p>
 
         <ul class="wins">
           <For each={d().rows}>

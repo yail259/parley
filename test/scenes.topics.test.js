@@ -16,9 +16,11 @@ import { APP_NAME, APP_TAGLINE } from '../src/app/name.js';
 import { copy } from '../src/app/copy.js';
 import { parse } from '../src/app/router.js';
 import { lint, topicDirs, sceneFiles, SCENES_ROOT, outDir, CONTENT_ROOT, renderFull, renderBlind } from '../scripts/render-scenes.mjs';
-import { loadAllScenes, memory, root } from './scenes.lib.js';
+import { loadAllScenes, lineRoot, memory, root } from './scenes.lib.js';
 
 const ALL = await loadAllScenes();
+// The lessons as straight lines, fixed: the store and home-screen tests count moves by position.
+const LINE = await loadAllScenes(lineRoot);
 const NOW = new Date(2026, 10, 29, 10, 0, 0);
 const seeded = (n) => { let i = n; return () => (i += 1); };
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -173,8 +175,8 @@ function asBefore(saved) {
 }
 
 test('a save from before there were topics: every "scene-<id>" is moved to its new id, and nothing is lost', () => {
-  setScenes(ALL);
-  const [a, b, c] = ALL.salary;
+  setScenes(LINE);
+  const [a, b, c] = LINE.salary;
   const storage = memory();
   const made = createStore(storage, { seed: seeded(10) });
   playUnit(made, unitOf(a), [], new Date(2026, 10, 28, 9, 0, 0));
@@ -237,8 +239,8 @@ test('old and new ids for the same lesson in one save: the entry under the new i
 
 // ---------- what home says ----------
 test('the best run of a lesson is kept: a worse replay does not lower it, a better one raises it', () => {
-  setScenes(ALL);
-  const a = ALL.salary[0];
+  setScenes(LINE);
+  const a = LINE.salary[0];
   const store = createStore(memory(), { seed: seeded(3) });
   playUnit(store, unitOf(a), [0, 1]);
   assert.deepEqual(store.state().lessons[unitOf(a)].best, { best: a.moves.length - 2, total: a.moves.length });
@@ -254,7 +256,7 @@ test('the best run of a lesson is kept: a worse replay does not lower it, a bett
 });
 
 test('what to do next: lesson 1 of the first topic, then the topic played last, then any topic, then a replay', () => {
-  setScenes(ALL);
+  setScenes(LINE);
   const topics = topicList();
   const store = createStore(memory(), { seed: seeded(70) });
   let up = nextUp(store.state(), topics);
@@ -296,14 +298,30 @@ test('every lesson of every topic plays through the store to a debrief, under it
   setScenes(ALL);
   const store = createStore(memory(), { seed: seeded(200) });
   for (const [topic, lessons] of Object.entries(ALL)) for (const l of lessons) {
-    playUnit(store, unitOf(l), [l.moves.length - 1]);
+    // Best at every move but the last one reached, which is kept weak. A tree's path decides how many moves that is.
+    store.startUnit(unitOf(l), { now: NOW });
+    let k = 0;
+    for (let guard = 0; guard < 30 && store.state().run; guard++) {
+      store.showOptions();
+      const r = store.state().run.state;
+      const move = l.moves[r.at];
+      const last = scene.isLast(l, { ...r, step: 'pick', picks: r.picks.slice(0, r.path.length - 1) }) && move.options.every((o) => !o.to && !o.ends);
+      const id = last ? weakId(l, r.at) : bestId(l, r.at);
+      store.select(id); store.confirm();
+      if (store.state().run.state.step === 'hold') store.keep();
+      store.next(NOW); k += 1;
+    }
     const s = store.state();
+    assert.equal(s.run, null, l.id + ' did not finish');
     const run = s.runs[s.runs.length - 1];
     assert.equal(run.unit, 'scene-' + topic + '-' + l.id);
     const d = scene.debrief(l, run.state);
-    assert.equal(d.won, l.moves.length - 1); assert.equal(d.fix.n, l.moves.length);
+    assert.equal(d.total, k);
+    assert.ok(d.won >= k - 1, l.id);
     assert.equal(s.sessions[s.sessions.length - 1].unit, run.unit);
-    assert.deepEqual(s.lessons[run.unit].best, { best: l.moves.length - 1, total: l.moves.length });
+    assert.equal(s.lessons[run.unit].best.total, k);
+    if (scene.isTree(l)) assert.ok(s.lessons[run.unit].endings.length === 1, l.id + ' records its ending');
+    assert.deepEqual(s.lessons[run.unit].cleared, ['learn']);
   }
 });
 

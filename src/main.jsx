@@ -9,6 +9,7 @@ import './app/css/loop.css';
 import './app/css/lessons.css';
 import './app/css/scenes.css';
 import './app/css/home.css';
+import './app/css/levels.css';
 import './app/css/motion.css';
 import { route } from './app/router.js';
 import { routes } from './app/routes.js';

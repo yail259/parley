@@ -1,0 +1,136 @@
+/* Levels, endings, meters, the clock, and the practice formats. */
+
+/* ---------- the level picker on a brief ---------- */
+.tiers { border: 0; margin: var(--s-6) 0 0; padding: 0; display: grid; gap: var(--s-2); max-width: var(--brief-w); }
+.tiers__legend { margin-bottom: var(--s-2); padding: 0; }
+.tier { position: relative; display: block; cursor: pointer; }
+.tier input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+.tier__card {
+  display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4);
+  border: var(--bw-card) solid var(--line); border-radius: var(--r-card); background: var(--surface);
+  box-shadow: 0 var(--ledge-card) 0 var(--line); transition: border-color var(--t-state), box-shadow var(--t-state);
+}
+.tier__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.tier__name { font-weight: var(--w-heavy); }
+.tier__blurb { color: var(--ink-2); font-size: var(--fs-small); }
+.tier__cleared { color: var(--strong); font-size: var(--fs-label); font-weight: var(--w-heavy); text-transform: uppercase; letter-spacing: var(--track-label); }
+.tier input:checked + .tier__card { border-color: var(--teal); box-shadow: 0 var(--ledge-card) 0 var(--teal); }
+.tier input:focus-visible + .tier__card { outline: var(--focus-w) solid var(--teal); outline-offset: var(--focus-off); }
+.tier.is-locked { cursor: not-allowed; }
+.tier.is-locked .tier__card { opacity: var(--dim); background: transparent; box-shadow: none; border-style: dashed; }
+
+.bosslock { margin-top: var(--s-4); color: var(--ink-2); }
+
+/* ---------- endings ---------- */
+.endings { margin-top: var(--s-6); max-width: var(--brief-w); }
+.endings__list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-1); }
+.endings__item { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-small); }
+.endings__dot { flex: none; width: var(--dot); height: var(--dot); border-radius: 50%; border: var(--bw) solid var(--line); }
+.endings__item.is-found .endings__dot { border-color: transparent; }
+.endings__item.is-found.tone-great .endings__dot { background: var(--strong-fill); }
+.endings__item.is-found.tone-good .endings__dot { background: var(--teal); }
+.endings__item.is-found.tone-mixed .endings__dot { background: var(--defensible-fill); }
+.endings__item.is-found.tone-bad .endings__dot { background: var(--mistake-fill); }
+.endings__hidden { color: var(--ink-3); }
+
+/* The ending card on a debrief */
+.ending {
+  margin: var(--s-4) 0; padding: var(--s-4); border-radius: var(--r-card);
+  border: var(--bw-card) solid var(--line); background: var(--surface);
+}
+.ending__tone { font-size: var(--fs-label); font-weight: var(--w-heavy); text-transform: uppercase; letter-spacing: var(--track-label); }
+.ending__text { margin: var(--s-2) 0 0; }
+.ending.tone-great { background: var(--strong-tint); border-color: var(--strong-fill); }
+.ending.tone-great .ending__tone { color: var(--strong); }
+.ending.tone-good .ending__tone { color: var(--teal-ink); }
+.ending.tone-mixed { background: var(--defensible-tint); border-color: var(--defensible-fill); }
+.ending.tone-mixed .ending__tone { color: var(--defensible); }
+.ending.tone-bad { background: var(--mistake-tint); border-color: var(--mistake-fill); }
+.ending.tone-bad .ending__tone { color: var(--mistake); }
+.ending__found { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--fs-small); }
+.levelnote { margin: var(--s-2) 0 0; font-weight: var(--w-heavy); color: var(--strong); }
+
+/* ---------- meters and the clock in the room ---------- */
+.meters { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0 0 var(--s-3); }
+.meter {
+  display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--chip-h-tight); padding: 0 var(--s-3);
+  border-radius: var(--r-pill); border: var(--bw-card) solid var(--line); font-size: var(--fs-small); font-variant-numeric: tabular-nums;
+}
+.meter__value { font-weight: var(--w-heavy); }
+.meter.is-up .meter__value { color: var(--strong); }
+.meter.is-down .meter__value { color: var(--mistake); }
+.fxlist { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-2) 0 0; padding: 0; list-style: none; font-size: var(--fs-small); }
+.fx { font-weight: var(--w-heavy); }
+.fx.is-up { color: var(--strong); }
+.fx.is-down { color: var(--mistake); }
+
+.clock { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-2) 0 var(--s-3); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.clock__bar { flex: 1; height: var(--seg-h); border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.clock__fill { display: block; height: 100%; background: var(--teal); transform-origin: left; transition: transform 1s linear; }
+.clock.is-low .clock__fill { background: var(--mistake-fill); }
+.clock.is-low { color: var(--mistake); font-weight: var(--w-heavy); }
+.tierchip { font-size: var(--fs-label); font-weight: var(--w-heavy); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--teal-ink); }
+
+/* ---------- stars on a lesson card ---------- */
+.stars { display: inline-flex; gap: 0.125rem; }
+.star { width: var(--icon-sm); height: var(--icon-sm); }
+.star path { fill: var(--line); }
+.star.is-on path { fill: var(--sun); }
+.step.is-locked .step__card { opacity: var(--dim); }
+.step__boss { color: var(--coral-ink); font-size: var(--fs-label); font-weight: var(--w-heavy); text-transform: uppercase; letter-spacing: var(--track-label); }
+
+/* ---------- skills ---------- */
+.skills { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+.skill { padding: var(--s-3) var(--s-4); border: var(--bw-card) solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.skill__top { display: flex; justify-content: space-between; gap: var(--s-2); align-items: baseline; }
+.skill__name { font-weight: var(--w-heavy); }
+.skill__level { font-size: var(--fs-small); font-weight: var(--w-heavy); color: var(--teal-ink); }
+.skill__meaning { margin: var(--s-1) 0 var(--s-2); color: var(--ink-2); font-size: var(--fs-small); }
+.skill__bar { height: var(--seg-h); border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.skill__fill { display: block; height: 100%; background: var(--teal); }
+.skill__foot { margin-top: var(--s-1); color: var(--ink-3); font-size: var(--fs-label); }
+
+/* ---------- practice formats ---------- */
+.drills { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+.drillcard {
+  display: grid; gap: var(--s-1); padding: var(--s-4); text-decoration: none; color: inherit;
+  border: var(--bw-card) solid var(--line); border-radius: var(--r-card); background: var(--surface); box-shadow: 0 var(--ledge-card) 0 var(--line);
+}
+.drillcard:hover { border-color: var(--teal); }
+.drillcard__title { font-weight: var(--w-heavy); font-size: var(--fs-h2); }
+.drillcard__text { color: var(--ink-2); }
+.drillcard__meta { color: var(--ink-3); font-size: var(--fs-small); }
+.drillcard.is-empty { opacity: var(--dim); }
+.due { display: inline-block; margin-left: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--coral-tint); color: var(--coral-ink); font-size: var(--fs-label); font-weight: var(--w-heavy); }
+
+.drill { display: grid; gap: var(--s-4); }
+.drill__count { color: var(--ink-3); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.drill__ask { font-size: var(--fs-h2); font-weight: var(--w-heavy); margin: 0; }
+.drill__context { color: var(--ink-2); font-size: var(--fs-small); margin: 0; }
+.drill__opts { display: grid; gap: var(--gap-choice); }
+.drill__opt {
+  text-align: left; font: inherit; color: inherit; padding: var(--s-3) var(--s-4); min-height: var(--choice-min);
+  border: var(--bw-card) solid var(--line); border-radius: var(--r-card); background: var(--surface); box-shadow: 0 var(--ledge-card) 0 var(--line); cursor: pointer;
+}
+.drill__opt:disabled { cursor: default; }
+.drill__opt.is-right { border-color: var(--strong-fill); background: var(--strong-tint); }
+.drill__opt.is-wrong { border-color: var(--mistake-fill); background: var(--mistake-tint); }
+.drill__why { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--surface); border: var(--bw-card) solid var(--line); }
+.drill__why b { display: block; margin-bottom: var(--s-1); }
+.drill__score { font-size: var(--fs-hero); font-weight: var(--w-hero); margin: 0; }
+.drill textarea {
+  width: 100%; min-height: 6rem; font: inherit; padding: var(--s-3); border-radius: var(--r-card);
+  border: var(--bw-card) solid var(--line); background: var(--surface); color: var(--ink); box-sizing: border-box;
+}
+.slipline { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.slipline:disabled { cursor: default; }
+.slipline .bubble { transition: outline-color var(--t-state); outline: var(--bw) solid transparent; }
+.slipline:hover:not(:disabled) .bubble, .slipline:focus-visible .bubble { outline-color: var(--teal); }
+.slipline.is-right .bubble { outline-color: var(--strong-fill); }
+.slipline.is-wrong .bubble { outline-color: var(--mistake-fill); }
+.selfrate { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.ending__tone.tone-great { color: var(--strong); }
+.ending__tone.tone-good { color: var(--teal-ink); }
+.ending__tone.tone-mixed { color: var(--defensible); }
+.ending__tone.tone-bad { color: var(--mistake); }
+.homepractice { margin: var(--s-4) 0; }

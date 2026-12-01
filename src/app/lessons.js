@@ -3,9 +3,12 @@
 import { units } from '../salary2/index.js';
 import { scenes, sceneByUnit, sceneByN, sceneTopics, unitOf, canonUnit, topicOf } from '../scenes/index.js';
 import { COMING, DEFAULT_TOPIC, topicInfo, topicOrder } from '../scenes/topics.js';
+import { ahead, isTree } from '../scenes/engine.js';
+// The number of moves to show for a lesson: a tree's main line (every pick Best), or every move of a line.
+const moveCount = (s) => (isTree(s) ? ahead(s, 0) : s.moves.length);
 
 const OLD = units().filter((u) => u.kind === 'lesson');
-const card = (s, topic) => ({ id: unitOf(s), n: s.n, title: s.title, skill: s.card || s.skill || '', moves: s.moves.length, minutes: s.minutes, scene: true, topic });
+const card = (s, topic) => ({ id: unitOf(s), n: s.n, title: s.title, skill: s.card || s.skill || '', moves: moveCount(s), minutes: s.minutes, scene: true, topic, boss: !!s.boss, endings: Array.isArray(s.endings) ? s.endings.length : 0 });
 
 // The first topic's path: seven lessons, hand-written where the file exists.
 export function lessonPath() {
@@ -53,7 +56,8 @@ export function sceneBrief(unitId) {
   if (!s) return null;
   const topic = topicOf(s);
   return {
-    unitId: unitOf(s), kind: 'scene', title: s.title, n: s.n, of: topicPath(topic).length, skill: s.skill || '', moves: s.moves.length, minutes: s.minutes,
+    unitId: unitOf(s), kind: 'scene', title: s.title, n: s.n, of: topicPath(topic).length, skill: s.skill || '', moves: moveCount(s), minutes: s.minutes, boss: !!s.boss,
+    endings: Array.isArray(s.endings) ? s.endings.map((e) => ({ id: e.id, tone: e.tone, title: e.title })) : [],
     topic: topicInfo(topic), sitting: null, text: (s.brief || []).join('\n\n'), more: [], standing: [],
   };
 }

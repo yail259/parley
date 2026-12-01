@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, onSettled, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show } from 'solid-js';
 import Shell from '../ui/Shell.jsx';
 import Button from '../ui/Button.jsx';
 import Progress from '../ui/Progress.jsx';
@@ -9,7 +9,7 @@ import Dialog from '../ui/Dialog.jsx';
 import ThemeToggle from '../ui/ThemeToggle.jsx';
 import { BriefText } from './Brief.jsx';
 import { GRADE_LABEL } from '../../salary2/index.js';
-import { coach as coachOf, rows as rowsOf, view, SAY_PROMPT, SAY_ALOUD, PICK_PROMPT } from '../../scenes/engine.js';
+import { coach as coachOf, rows as rowsOf, view, SAY_PROMPT, SAY_ALOUD, PICK_PROMPT, PRESSURE_SECONDS } from '../../scenes/engine.js';
 import { sceneByUnit } from '../../scenes/index.js';
 import { speakerInfo } from '../../scenes/topics.js';
 import { sceneBrief } from '../lessons.js';
@@ -29,9 +29,28 @@ const READ_MS = 850;  // after Confirm, the next button waits this long: a stray
 const GLIDE_MS = 240; // the same as --t-sheet, so the page and the sheet move as one
 
 const NO_VIEW = { runId: '', title: '', n: 0, of: 0, step: '', settled: 0, scene: null, grey: null, speaker: '', text: '', options: [], tried: null, retrying: false };
-const NO_COACH = { n: 0, grade: 'best', notHonest: false, approach: { name: '', kind: 'skill' }, note: '', others: [], canRetry: false, secondTry: false, final: true, wins: '', won: null, last: false };
+const NO_COACH = { n: 0, grade: 'best', notHonest: false, fx: [], quiet: false, timedOut: false, approach: { name: '', kind: 'skill' }, note: '', others: [], canRetry: false, secondTry: false, final: true, wins: '', won: null, last: false };
 
-const sameRun = (a, b) => (!a && !b) || (!!a && !!b && a.id === b.id && a.at === b.at && a.step === b.step && JSON.stringify(a.picks) === JSON.stringify(b.picks));
+const sameRun = (a, b) => (!a && !b) || (!!a && !!b && a.id === b.id && a.at === b.at && a.step === b.step && JSON.stringify(a.picks) === JSON.stringify(b.picks) && JSON.stringify(a.path) === JSON.stringify(b.path));
+
+// The meters of a branching lesson, as chips: their value now.
+export function Meters(props) {
+  return (
+    <Show when={props.meters && props.meters.length}>
+      <ul class="meters" aria-label={copy.scene.meters}>
+        <For each={props.meters}>
+          {(m) => (
+            <li class={['meter', { 'is-up': m.value > 0, 'is-down': m.value < 0 }]}>
+              <span>{m.label}</span>
+              <span class="meter__value">{m.value > 0 ? '+' + m.value : String(m.value)}</span>
+            </li>
+          )}
+        </For>
+      </ul>
+    </Show>
+  );
+}
+const fxText = (f) => f.label + ' ' + (f.delta > 0 ? '+' + f.delta : String(f.delta));
 
 function Line(props) {
   const who = () => speakerInfo(props.lesson, props.speaker);
@@ -59,6 +78,35 @@ export default function SceneRoom(props) {
   const selected = () => (run() ? run().selected : null);
   const live = createMemo(() => (rs() && lesson() ? view(lesson(), rs()) : null));
   const vw = () => live() || NO_VIEW;
+  const tier = () => (rs() && rs().tier) || 'learn';
+  const quiet = () => tier() !== 'learn';
+  const showMeters = () => tier() !== 'pressure';
+
+  // ---------- the clock (pressure) ----------
+  // It runs from the moment her line is on screen until you confirm. It is kept in memory only: a reload starts it again.
+  const [left, setLeft] = createSignal(PRESSURE_SECONDS, { ownedWrite: true });
+  let clockFor = '';
+  let clockEnd = 0;
+  let clockTimer = 0;
+  const clockKey = () => (rs() && tier() === 'pressure' && (step() === 'say' || step() === 'pick') ? rs().id + ':' + rs().path.length : '');
+  function stopClock() { clearInterval(clockTimer); clockTimer = 0; }
+  createEffect(
+    () => clockKey(),
+    (k) => {
+      if (!k) { stopClock(); clockFor = ''; return; }
+      if (k === clockFor) return;
+      clockFor = k;
+      clockEnd = performance.now() + PRESSURE_SECONDS * 1000;
+      setLeft(PRESSURE_SECONDS);
+      stopClock();
+      clockTimer = setInterval(() => {
+        const s = Math.max(0, Math.ceil((clockEnd - performance.now()) / 1000));
+        setLeft(s);
+        if (s <= 0) { stopClock(); frozen(); }
+      }, 250);
+    },
+  );
+  onCleanup(stopClock);
 
   // Earlier moves keep their identity across moves, so their bubbles are never rebuilt. A move that was taken back
   // drops its row; the pick that replaces it gets a new one.
@@ -83,7 +131,7 @@ export default function SceneRoom(props) {
   // A move that was not Best can be tried again until Best is found. Until it is kept (or taken back), the sheet says nothing about the other options.
   const full = () => c().final;
   const key = createMemo(() => (rs() ? rs().id + ':' + rs().at + ':' + rs().step + ':' + (vw().retrying ? 'again' : '') : ''));
-  const tone = () => (coach() ? toneOf(c().grade, c().notHonest) : null);
+  const tone = () => (coach() && !c().quiet ? toneOf(c().grade, c().notHonest) : null);
   const settledNow = () => vw().settled;
 
   const [fresh, setFresh] = createSignal(false, { ownedWrite: true });   // the coach sheet was reached by playing, so it may rise
@@ -207,7 +255,19 @@ export default function SceneRoom(props) {
     if (!events) { heldTop = null; return; }
     setFresh(true);
     const cz = events.find((e) => e.type === 'coach');
-    if (cz) setSay(copy.room.live(GRADE_LABEL[cz.grade], cz.approach.name));
+    if (cz) setSay(cz.quiet ? copy.scene.quiet : copy.room.live(GRADE_LABEL[cz.grade], cz.approach.name));
+    const row = lesson() ? rowsOf(lesson(), store.peek().run.state).pop() : null;
+    if (row) announceLine({ lineId: row.n + ':' + row.you.id, speaker: row.speaker, text: row.reply, runId: store.peek().run.state.id });
+    if (primary) primary.focus({ preventScroll: true });
+  }
+
+  // The clock ran out: the weakest line comes out, and the move is final.
+  function frozen() {
+    if (scroller) heldTop = scroller.scrollTop;
+    const events = store.timeout();
+    if (!events) { heldTop = null; return; }
+    setFresh(true);
+    setSay(copy.scene.froze);
     const row = lesson() ? rowsOf(lesson(), store.peek().run.state).pop() : null;
     if (row) announceLine({ lineId: row.n + ':' + row.you.id, speaker: row.speaker, text: row.reply, runId: store.peek().run.state.id });
     if (primary) primary.focus({ preventScroll: true });
@@ -321,7 +381,7 @@ export default function SceneRoom(props) {
       </a>
       <h1 class="vh" tabindex="-1">{vw().title || copy.room.h1}</h1>
       <p class="chip top__stage">
-        <span class="chip__main"><span>{vw().title}</span></span>
+        <span class="chip__main"><span>{vw().title}</span><Show when={quiet()}> <span class="tierchip">· {copy.tiers.names[tier()]}</span></Show></span>
       </p>
       <Progress value={vw().of ? settledNow() / vw().of : 0} label={copy.room.progress} />
       <span class="top__count">{copy.room.move(vw().n, vw().of)}</span>
@@ -335,8 +395,25 @@ export default function SceneRoom(props) {
 
   const wonLabel = () => (c().won === 'first' ? copy.scene.won : c().won === 'second' ? copy.scene.wonSecond : copy.scene.notWon);
 
+  const quietSheet = (
+    <section class={['coach', 'v-neutral', { 'is-rising': fresh() }]} role="region" aria-label={copy.room.coach} ref={sheet} data-final="yes">
+      <div class="coach__in">
+        <div class="coach__main">
+          <div class="coach__head">
+            <Coach size={40} mood="neutral" />
+            <p class="coach__name">{copy.coach.name}</p>
+          </div>
+          <p class="coach__note">{c().timedOut ? copy.scene.froze : copy.scene.quiet}</p>
+          <Show when={tier() === 'practice' && c().fx.length}>
+            <ul class="fxlist"><For each={c().fx}>{(f) => <li class={['fx', f.delta > 0 ? 'is-up' : 'is-down']}>{fxText(f)}</li>}</For></ul>
+          </Show>
+        </div>
+      </div>
+    </section>
+  );
+
   const sheetNode = (
-    <Show when={coach()}>
+    <Show when={coach() && !c().quiet} fallback={<Show when={coach()}>{quietSheet}</Show>}>
       <section class={['coach', 'v-' + tone(), { 'is-rising': fresh() }]} role="region" aria-label={copy.room.coach} ref={sheet} data-grade={c().grade} data-final={full() ? 'yes' : 'no'}>
         <div class={['coach__in', { 'coach__in--two': full() }]}>
           <div class="coach__main">
@@ -361,6 +438,9 @@ export default function SceneRoom(props) {
               <b>{c().approach.name}</b>
             </h2>
             <p class="coach__note">{c().note}</p>
+            <Show when={c().fx && c().fx.length}>
+              <ul class="fxlist"><For each={c().fx}>{(f) => <li class={['fx', f.delta > 0 ? 'is-up' : 'is-down']}>{fxText(f)}</li>}</For></ul>
+            </Show>
             <Show when={!full()}><p class="coach__hold">{copy.scene.hold}</p></Show>
           </div>
           <Show when={full()}>
@@ -414,7 +494,7 @@ export default function SceneRoom(props) {
                 <Show when={t.text}><Line lesson={lesson()} speaker={t.speaker} text={t.text} /></Show>
                 <article class="msg msg--you">
                   <p class="msg__who msg__who--you">
-                    <Grade grade={t.you.grade} size="sm" />
+                    <Show when={!quiet()}><Grade grade={t.you.grade} size="sm" /></Show>
                     <Show when={t.secondTry}><span class="msg__retry">{copy.room.secondTry}</span></Show>
                     <span class="msg__you">{copy.room.you}</span>
                   </p>
@@ -431,6 +511,13 @@ export default function SceneRoom(props) {
           </For>
           <Show when={phase() === 'pick' && !!live()}>
             <div class="turn turn--now" data-move={vw().n}>
+              <Show when={showMeters()}><Meters meters={vw().meters} /></Show>
+              <Show when={tier() === 'pressure'}>
+                <p class={['clock', { 'is-low': left() <= 5 }]} role="timer" aria-label={copy.scene.clock(left())}>
+                  <span class="clock__bar"><span class="clock__fill" style={{ transform: 'scaleX(' + left() / PRESSURE_SECONDS + ')' }} /></span>
+                  <span aria-hidden="true">{left()}s</span>
+                </p>
+              </Show>
               <Show when={vw().scene}><p class="scene__aside">{vw().scene}</p></Show>
               <Show when={vw().grey}><p class="scene__aside">{vw().grey}</p></Show>
               <Show when={vw().text}><Line lesson={lesson()} speaker={vw().speaker} text={vw().text} /></Show>

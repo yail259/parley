@@ -6,6 +6,8 @@
 //
 // The file uses plain names (they_say, you_say, coach). The engine's names (maya, say, note) stay inside the app.
 import { parseYaml, toYaml, YamlError } from './yaml.js';
+import { isTree } from './engine.js';
+import { treeLint } from './treecheck.js';
 
 export const FORMAT = 1;
 export const CUSTOM_TOPIC = 'custom';
@@ -14,9 +16,11 @@ export const MAX_BYTES = 200000;
 export const MAX_SCENARIOS = 30;
 const MAX_TEXT = 700;
 
-const ROOT_KEYS = ['parley', 'id', 'title', 'skill', 'card', 'minutes', 'people', 'brief', 'moves', 'debrief'];
-const MOVE_KEYS = ['speaker', 'scene', 'lead_ins', 'they_say', 'win', 'checklist', 'options'];
-const OPTION_KEYS = ['id', 'grade', 'kind', 'approach', 'you_say', 'reply', 'coach', 'compare', 'missed', 'honest', 'ends'];
+const ROOT_KEYS = ['parley', 'id', 'title', 'skill', 'card', 'minutes', 'people', 'brief', 'moves', 'debrief', 'start', 'meters', 'endings', 'other_side', 'boss'];
+const MOVE_KEYS = ['id', 'speaker', 'scene', 'lead_ins', 'they_say', 'win', 'checklist', 'options', 'next'];
+const OPTION_KEYS = ['id', 'grade', 'kind', 'approach', 'you_say', 'reply', 'coach', 'compare', 'missed', 'honest', 'ends', 'to', 'effects', 'sets'];
+// A branching file: moves have an id, options say where they lead (to), what they change (effects) and what they mark (sets).
+const branching = (data) => Array.isArray(data.endings) || Array.isArray(data.meters) || (Array.isArray(data.moves) && data.moves.some((m) => isMap(m) && (m.next !== undefined || (Array.isArray(m.options) && m.options.some((o) => isMap(o) && (o.to !== undefined || o.effects !== undefined || o.sets !== undefined))))));
 const LEAD_KEYS = ['narration', 'they_say'];
 const DEBRIEF_KEYS = ['all_won', 'takeaway'];
 const GRADES = ['best', 'fine', 'costly'];
@@ -82,6 +86,7 @@ export function readScenario(text) {
   if (brief.join(' ').length > 2500) err('brief', 'is too long. Keep it to a few short paragraphs');
 
   const firstPerson = Object.keys(roles)[0] || 'Them';
+  const tree = isMap(data) && branching(data);
   const moves = [];
   if (!Array.isArray(data.moves) || !data.moves.length) err('', 'moves is missing: a list of moves, each with they_say and options');
   else if (data.moves.length > 10) err('moves', 'at most 10 moves');
@@ -92,6 +97,7 @@ export function readScenario(text) {
     const speaker = m.speaker === undefined ? firstPerson : words(where, m, 'speaker', { max: 40 });
     if (speaker && Object.keys(roles).length && !Object.hasOwn(roles, speaker)) warn(where, 'speaker "' + speaker + '" is not listed under people');
     const move = {
+      ...(m.id !== undefined ? { id: String(m.id) } : {}),
       wins: words(where, m, 'win', { max: 120 }),
       tick: words(where, m, 'checklist', { max: 120 }),
       scene: words(where, m, 'scene', { need: false }) || null,
@@ -123,6 +129,9 @@ export function readScenario(text) {
       if (o.honest === false) opt.honest = false;
       const ends = words(ow, o, 'ends', { need: false, max: 300 });
       if (ends) opt.ends = ends;
+      if (o.to !== undefined) opt.to = String(o.to);
+      if (o.effects !== undefined) { if (isMap(o.effects)) opt.fx = { ...o.effects }; else err(ow, 'effects should list each meter and a whole number, like "trust: 1"'); }
+      if (o.sets !== undefined) { if (Array.isArray(o.sets)) opt.set = o.sets.map(String); else err(ow, 'sets should be a list of flags'); }
       move.options.push(opt);
     });
     const bests = move.options.filter((o) => o.grade === 'best').length;
@@ -137,7 +146,7 @@ export function readScenario(text) {
         move.leadIns = {};
         for (const [k, v] of Object.entries(m.lead_ins)) {
           const lw = where + ', lead_ins ' + k;
-          if (prev && !prev.options.some((o) => o.id === k)) err(lw, 'move ' + mi + ' has no option "' + k + '"');
+          if (!tree && prev && !prev.options.some((o) => o.id === k)) err(lw, 'move ' + mi + ' has no option "' + k + '"');
           if (typeof v === 'string') move.leadIns[k] = v.trim();
           else if (isMap(v)) {
             extra(lw, v, LEAD_KEYS);
@@ -152,13 +161,17 @@ export function readScenario(text) {
         }
       }
     }
-    if (mi > 0 && moves[mi - 1]) {
+    if (m.next !== undefined) {
+      if (Array.isArray(m.next)) move.next = m.next.map((n) => (isMap(n) ? { ...(n.when !== undefined ? { when: n.when } : {}), to: String(n.to) } : n));
+      else err(where, 'next should be a list of { when, to }');
+    }
+    if (!tree && mi > 0 && moves[mi - 1]) {
       const missing = moves[mi - 1].options.filter((o) => !(move.leadIns && move.leadIns[o.id]) && !o.ends).map((o) => o.id);
       if (missing.length) warn(where, 'no lead_ins for ' + missing.join(', ') + '. They will hear only they_say after those picks');
     }
     moves.push(move);
   });
-  if (moves.length && moves[moves.length - 1].options.some((o) => o.ends)) warn('Move ' + moves.length, 'ends on the last move is not needed: the scene ends there anyway');
+  if (!tree && moves.length && moves[moves.length - 1].options.some((o) => o.ends)) warn('Move ' + moves.length, 'ends on the last move is not needed: the scene ends there anyway');
 
   const debrief = {};
   if (data.debrief !== undefined && data.debrief !== null) {
@@ -172,12 +185,25 @@ export function readScenario(text) {
     }
   } else warn('', 'add a debrief with all_won and takeaway');
 
+  const extras = {};
+  if (tree) {
+    if (data.start !== undefined) extras.start = String(data.start);
+    if (data.meters !== undefined) extras.meters = Array.isArray(data.meters) ? data.meters.map((x) => (isMap(x) ? { id: String(x.id), label: String(x.label || x.id), start: Number(x.start) || 0 } : x)) : data.meters;
+    if (data.endings !== undefined) extras.endings = Array.isArray(data.endings) ? data.endings.map((x) => (isMap(x) ? { id: String(x.id), tone: x.tone, title: String(x.title || ''), text: String(x.text || ''), ...(x.when !== undefined ? { when: x.when } : {}) } : x)) : data.endings;
+    if (data.other_side !== undefined) extras.otherSide = data.other_side;
+    if (data.boss === true) extras.boss = true;
+  }
   if (errors.length) return { lesson: null, errors, warnings };
   const lesson = {
     id, n: 1, title, skill, card: card || skill, roles, brief, custom: true,
     minutes: minutes || Math.max(2, Math.round(moves.length * 0.8)),
-    moves, debrief,
+    moves, debrief, ...extras,
   };
+  if (tree) {
+    // The tree checks. A tell in the lengths of the options is a warning here: the file still plays.
+    treeLint(lesson, (msg) => (/length gives it away|the longest may be|at least one ending must be/.test(msg) ? warn('', msg) : err('', msg)));
+    if (errors.length) return { lesson: null, errors, warnings };
+  }
   return { lesson, errors, warnings };
 }
 
@@ -191,7 +217,11 @@ export function toScenario(lesson) {
     minutes: lesson.minutes,
     people: lesson.roles && Object.keys(lesson.roles).length ? lesson.roles : undefined,
     brief: lesson.brief,
+    ...(lesson.start ? { start: lesson.start } : {}),
+    ...(lesson.boss ? { boss: true } : {}),
+    ...(lesson.meters ? { meters: lesson.meters } : {}),
     moves: lesson.moves.map((m) => ({
+      ...(m.id ? { id: m.id } : {}),
       speaker: m.speaker || 'Maya',
       ...(m.scene ? { scene: m.scene } : {}),
       ...(m.leadIns ? { lead_ins: Object.fromEntries(Object.entries(m.leadIns).map(([k, v]) => [k, lead(v)])) } : {}),
@@ -204,8 +234,14 @@ export function toScenario(lesson) {
         ...(o.cross ? { missed: o.cross } : {}),
         ...(o.honest === false ? { honest: false } : {}),
         ...(o.ends ? { ends: o.ends } : {}),
+        ...(o.to ? { to: o.to } : {}),
+        ...(o.fx ? { effects: o.fx } : {}),
+        ...(o.set ? { sets: o.set } : {}),
       })),
+      ...(m.next ? { next: m.next } : {}),
     })),
+    ...(lesson.endings ? { endings: lesson.endings } : {}),
+    ...(lesson.otherSide ? { other_side: lesson.otherSide } : {}),
     debrief: { all_won: lesson.debrief && lesson.debrief.allWon, takeaway: lesson.debrief && lesson.debrief.takeaway },
   };
 }

@@ -30,7 +30,7 @@ function lessonPrinciple(n) {
 }
 // The moves of a finished scene, as the streak, the goal and the skill bars count them: the FIRST pick at each move.
 export function sceneMoves(lesson, run) {
-  return scene.firstPicks(lesson, run).map((m) => ({ o: lesson.id + '.' + m.n + '.' + m.id, p: principleOf(m.approach) || principleOf(m.bestApproach) || lessonPrinciple(lesson.n), g: m.grade }));
+  return scene.firstPicks(lesson, run).map((m) => ({ o: lesson.id + '.' + m.move + '.' + m.id, p: principleOf(m.approach) || principleOf(m.bestApproach) || lessonPrinciple(lesson.n), g: m.grade }));
 }
 // A saved scene run that its lesson file can still play, or null.
 // Its unit id is brought up to date: a run saved before there were topics says "scene-<id>".
@@ -54,7 +54,47 @@ export const defaults = () => ({
   pocket: [],
   oldNotes: [],
   bestStreak: 0,
+  review: {},
+  drills: {},
 });
+
+// ---------- tiers, endings and the review queue ----------
+// A lesson is cleared at a tier by how the run ended. A scene with endings: learn by finishing, practice by a good or
+// great ending, pressure by a great one. A scene without endings: by the share of Best first picks.
+export const TIER_ORDER = scene.TIERS;
+export function clearsTier(tier, ending, won, total) {
+  if (tier === 'learn') return true;
+  if (ending && ending.tone) return tier === 'practice' ? ending.tone === 'great' || ending.tone === 'good' : ending.tone === 'great';
+  if (!total) return false;
+  return tier === 'practice' ? won / total >= 0.75 : won === total;
+}
+// The spaced review: a move you missed comes back the same day; one you got right comes back after longer each time.
+export const REVIEW_DAYS = [0, 1, 3, 7, 14, 30];
+const MAX_REVIEW = 400;
+export const reviewKey = (unit, move) => unit + '|' + move;
+export function addDays(day, n) {
+  const [y, m, d] = day.split('-').map(Number);
+  return dayOf(new Date(y, m - 1, d + n));
+}
+export function reviewStep(was, right, today) {
+  const box = right ? Math.min(REVIEW_DAYS.length - 1, (was ? was.box : 0) + 1) : 0;
+  return { box, due: addDays(today, REVIEW_DAYS[box]) };
+}
+function reviewOf(old) {
+  const r = old && old.review && typeof old.review === 'object' && !Array.isArray(old.review) ? old.review : {};
+  const out = {};
+  for (const [k, v] of Object.entries(r).slice(-MAX_REVIEW)) {
+    if (typeof k === 'string' && k.includes('|') && v && Number.isInteger(v.box) && v.box >= 0 && v.box < REVIEW_DAYS.length && typeof v.due === 'string') out[k] = { box: v.box, due: v.due };
+  }
+  return out;
+}
+function drillsOf(old) {
+  const r = old && old.drills && typeof old.drills === 'object' && !Array.isArray(old.drills) ? old.drills : {};
+  const out = {};
+  for (const [k, v] of Object.entries(r)) if (v && typeof v === 'object') out[k] = { plays: count(v.plays), best: count(v.best) };
+  return out;
+}
+const strings = (x, max = 20) => (Array.isArray(x) ? [...new Set(x.filter((y) => typeof y === 'string' && y))].slice(0, max) : []);
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const pad = (n) => String(n).padStart(2, '0');
@@ -113,6 +153,8 @@ function fromV2(old) {
   const d = defaults();
   const out = { ...d, settings: settingsOf(old), worksheet: worksheetOf(old), pocket: pocketOf(old), bestStreak: count(old.bestStreak) };
   out.oldNotes = (Array.isArray(old.oldNotes) ? old.oldNotes : []).filter((x) => typeof x === 'string' && x);
+  out.review = reviewOf(old);
+  out.drills = drillsOf(old);
   out.sessions = (Array.isArray(old.sessions) ? old.sessions : [])
     .filter((x) => x && typeof x.day === 'string' && Array.isArray(x.moves))
     .map((x) => ({ ...x, ...(isSceneUnit(x.unit) ? { unit: canonUnit(x.unit) } : {}), moves: x.moves.filter((m) => m && typeof m === 'object' && typeof m.p === 'string' && ['best', 'fine', 'costly'].includes(m.g)) }))
@@ -142,6 +184,11 @@ function fromV2(old) {
     if (Array.isArray(l.lastFirst)) out.lessons[id].lastFirst = l.lastFirst.filter((x) => typeof x === 'string').slice(0, 6);
     // The best run of a hand-written lesson, kept from the first play after topics arrived.
     if (runCount(l.best)) out.lessons[id].best = runCount(l.best);
+    // The tiers cleared and the endings found, kept from the first play after scenes could branch.
+    const cleared = strings(l.cleared).filter((t) => TIER_ORDER.includes(t));
+    if (cleared.length) out.lessons[id].cleared = cleared;
+    const endings = strings(l.endings);
+    if (endings.length) out.lessons[id].endings = endings;
   }
   const c = old.capstone && typeof old.capstone === 'object' ? old.capstone : {};
   out.capstone = { sittings: count(c.sittings), finished: count(c.finished) };
@@ -288,12 +335,12 @@ export function createStore(storage, { seed = newSeed } = {}) {
 
   // Start a lesson or the capstone. The first time a lesson is ever started it is played in its home world, so a first
   // play is the same for everyone. After that the last Maya met in that unit is avoided.
-  function startUnit(unitId, { now = new Date() } = {}) {
+  function startUnit(unitId, { now = new Date(), tier = 'learn' } = {}) {
     refresh();
     const sceneLesson = sceneByUnit(unitId);
     if (sceneLesson) {
-      // A hand-written lesson: one fixed scene. Only the order of the options changes from run to run.
-      const run = scene.start(sceneLesson, seed(), { unit: unitOf(sceneLesson) });
+      // A hand-written lesson, played at a tier. The order of the options changes from run to run.
+      const run = scene.start(sceneLesson, seed(), { unit: unitOf(sceneLesson), tier });
       opening = true;
       update((d) => { d.run = { scene: true, state: run, selected: null, startedAt: now.toISOString() }; });
       return run.id;
@@ -419,6 +466,17 @@ export function createStore(storage, { seed = newSeed } = {}) {
     return 'debrief';
   }
 
+  // Pressure: the clock ran out on the move on screen.
+  function timeout() {
+    refresh();
+    const r = current.run;
+    if (!r || !r.scene || !['say', 'pick'].includes(r.state.step) || r.state.tier !== 'pressure') return null;
+    const lesson = sceneByUnit(r.state.unit);
+    const after = scene.timeout(lesson, r.state);
+    update((d) => { d.run.state = after; d.run.selected = null; });
+    return [{ type: 'coach', ...scene.coach(lesson, after) }];
+  }
+
   // A hand-written lesson: the options come up after the "say it out loud" step.
   function showOptions() {
     refresh();
@@ -442,14 +500,31 @@ export function createStore(storage, { seed = newSeed } = {}) {
     }
     const at = now.toISOString();
     const moves = sceneMoves(lesson, after);
+    const end = scene.ending(lesson, after);
+    const db = scene.debrief(lesson, after);
+    const today = dayOf(now);
     update((d) => {
-      d.sessions.push({ id: after.id + ':lesson:' + moves.length, runId: after.id, unit: after.unit, sitting: null, day: dayOf(now), at, moves });
+      d.sessions.push({ id: after.id + ':lesson:' + moves.length, runId: after.id, unit: after.unit, sitting: null, day: today, at, moves, tier: after.tier });
       if (d.sessions.length > MAX_SESSIONS) d.sessions = d.sessions.slice(-MAX_SESSIONS);
       const c = { best: 0, fine: 0, costly: 0, total: moves.length };
       for (const m of moves) c[m.g] += 1;
       const was = d.lessons[after.unit] || { plays: 0 };
       // "best" is the best run so far: the highest share of Best first picks. A save from before it was kept has only "last".
       d.lessons[after.unit] = { plays: (was.plays || 0) + 1, last: c, lastProfile: null, at, best: betterRun(runCount(was.best) || runCount(was.last), { best: c.best, total: c.total }) };
+      const cleared = strings(was.cleared);
+      if (clearsTier(after.tier, end, db.won, db.total) && !cleared.includes(after.tier)) cleared.push(after.tier);
+      if (cleared.length) d.lessons[after.unit].cleared = TIER_ORDER.filter((t) => cleared.includes(t));
+      const endings = strings(was.endings);
+      if (end && end.id && !endings.includes(end.id)) endings.push(end.id);
+      if (endings.length) d.lessons[after.unit].endings = endings;
+      // Every move reached goes into the review queue: a miss comes back today, a Best pick later.
+      if (!d.review) d.review = {};
+      for (const m of scene.firstPicks(lesson, after)) {
+        const key = reviewKey(after.unit, m.move);
+        d.review[key] = reviewStep(d.review[key], m.grade === 'best', today);
+      }
+      const keys = Object.keys(d.review);
+      if (keys.length > MAX_REVIEW) for (const k of keys.slice(0, keys.length - MAX_REVIEW)) delete d.review[k];
       d.runs = d.runs.filter((x) => x.id !== after.id);
       d.runs.push({ id: after.id, at, unit: after.unit, scene: true, state: after, done: true });
       while (d.runs.length > MAX_RUNS) { const i = d.runs.findIndex((x) => !(x.unit === 'capstone' && x.state.paused && !x.shelved)); d.runs.splice(i < 0 ? 0 : i, 1); }
@@ -500,7 +575,20 @@ export function createStore(storage, { seed = newSeed } = {}) {
     return was;
   }
 
-  return { state, peek, persistent, update, reset, startUnit, showOptions, select, confirm, retry, keep, next, continueCapstone, abandonRun, shelve, waiting, addPocket, takeOpening };
+  // A practice drill finished: count it, keep the best score, and move each item through the review queue.
+  function recordDrill(kind, { score = 0, items = [] } = {}, now = new Date()) {
+    refresh();
+    const today = dayOf(now);
+    update((d) => {
+      if (!d.drills) d.drills = {};
+      if (!d.review) d.review = {};
+      const was = d.drills[kind] || { plays: 0, best: 0 };
+      d.drills[kind] = { plays: was.plays + 1, best: Math.max(was.best, count(score)) };
+      for (const it of items) if (it && typeof it.key === 'string' && it.key.includes('|')) d.review[it.key] = reviewStep(d.review[it.key], !!it.right, today);
+    });
+  }
+
+  return { state, peek, persistent, update, reset, startUnit, showOptions, select, confirm, retry, keep, next, timeout, continueCapstone, abandonRun, shelve, waiting, addPocket, takeOpening, recordDrill };
 }
 
 let found;

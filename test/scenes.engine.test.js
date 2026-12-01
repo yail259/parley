@@ -14,8 +14,14 @@ import { SKILL_OF } from '../src/salary2/index.js';
 import { lint, renderFull, renderBlind, words } from '../scripts/render-scenes.mjs';
 import { loadScenes, memory, root } from './scenes.lib.js';
 
+import LINEAR from './fixtures/linear-lesson.js';
+import ENDS from './fixtures/linear-ends.js';
 const ALL = await loadScenes();
-const L1 = ALL.find((l) => l.n === 1);
+// The engine's line behaviour is tested on a fixed copy of lesson 1 as it was before lessons could branch, so the
+// tests do not move when the lessons are rewritten. The real lessons are checked for shape and playability below.
+const L1 = LINEAR;
+// The salary lessons with lesson 1 as the fixed line: for the store tests, which play lesson 1 by its option ids.
+const LINE = [L1, ...ALL.filter((l) => l.n !== 1)];
 const NOW = new Date(2026, 10, 29, 10, 0, 0);
 const seeded = (n) => { let i = n; return () => (i += 1); };
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -38,7 +44,8 @@ function play(lesson, plan, seed = 7) {
 }
 
 test('lesson 1 is there, in the agreed shape, and passes every writing rule', () => {
-  assert.ok(L1, 'src/scenes/salary/lesson1.js is missing');
+  assert.ok(ALL.find((l) => l.n === 1), 'src/scenes/salary/lesson1.js is missing');
+  for (const l of ALL) assert.deepEqual(lint(l), [], l.id);
   assert.equal(L1.id, 'opening');
   assert.equal(L1.moves.length, 4);
   assert.deepEqual(lint(L1), []);
@@ -64,8 +71,9 @@ test('every lesson file present can be played down any path without the engine t
       }
       assert.equal(run.step, 'done');
       const d = scene.debrief(lesson, run);
-      assert.equal(d.rows.length, lesson.moves.length);
+      assert.equal(d.rows.length, scene.isTree(lesson) ? run.picks.length : lesson.moves.length);
       assert.equal(scene.moves(lesson, run).length, run.picks.length);
+      if (scene.isTree(lesson)) assert.ok(d.ending && d.ending.id, lesson.id + ': a branching lesson always ends on a named ending');
     }
   }
 });
@@ -319,7 +327,7 @@ test('the path: a hand-written lesson stands in for the generated lesson with it
   setScenes([L1]);
   const path = lessonPath();
   assert.equal(path.length, 7);
-  assert.deepEqual(path[0], { id: 'scene-salary-opening', n: 1, title: L1.title, skill: L1.card, moves: 4, minutes: 3, scene: true, topic: 'salary' });
+  assert.deepEqual(path[0], { id: 'scene-salary-opening', n: 1, title: L1.title, skill: L1.card, moves: 4, minutes: 3, scene: true, topic: 'salary', boss: false, endings: 0 });
   assert.equal(path[1].id, 'number'); assert.equal(path[1].scene, false);
   assert.equal(currentUnit('opening'), 'scene-salary-opening');
   assert.equal(currentUnit('scene-opening'), 'scene-salary-opening', 'the id from before there were topics opens the same lesson');
@@ -329,19 +337,19 @@ test('the path: a hand-written lesson stands in for the generated lesson with it
   assert.deepEqual(afterLesson(7), { kind: 'capstone', id: 'capstone' });
   const b = sceneBrief('scene-opening');
   assert.equal(b.skill, L1.skill); assert.equal(b.text.split('\n\n').length, 3); assert.equal(b.moves, 4); assert.equal(b.of, 7);
-  setScenes(ALL);
-  assert.deepEqual(lessonPath().map((l) => l.scene), [1, 2, 3, 4, 5, 6, 7].map((n) => !!sceneByN(n)));
+  setScenes(LINE);
+  assert.deepEqual(lessonPath().map((l) => l.scene), lessonPath().map((l) => !!sceneByN(l.n)));
   if (ALL.length === 7) assert.ok(lessonPath().every((l) => l.scene && l.id.startsWith('scene-')), 'a generated lesson is still on the path');
   setScenes([]);
   assert.ok(lessonPath().every((l) => !l.scene));
   assert.equal(sceneByUnit('scene-opening'), null);
-  setScenes(ALL);
+  setScenes(LINE);
   assert.equal(scenes().length, ALL.length);
   assert.equal(unitOf(L1), 'scene-salary-opening');
 });
 
 test('the store plays a hand-written lesson, and every step round trips exactly through storage', () => {
-  setScenes(ALL);
+  setScenes(LINE);
   const storage = memory();
   const store = createStore(storage, { seed: seeded(40) });
   const reload = () => createStore(storage).state();
@@ -398,7 +406,7 @@ test('the store plays a hand-written lesson, and every step round trips exactly 
 });
 
 test('every move of every lesson lands on a skill bar', () => {
-  setScenes(ALL);
+  setScenes(LINE);
   for (const lesson of ALL) {
     for (const grade of ['best', 'fine', 'costly']) {
       const plan = {};
@@ -409,7 +417,7 @@ test('every move of every lesson lands on a skill bar', () => {
 });
 
 test('a reload in the middle of a move comes back to the same step, and a run whose lesson is gone is dropped', () => {
-  setScenes(ALL);
+  setScenes(LINE);
   const storage = memory();
   const store = createStore(storage, { seed: seeded(90) });
   store.startUnit('scene-opening', { now: NOW });
@@ -429,12 +437,12 @@ test('a reload in the middle of a move comes back to the same step, and a run wh
   assert.equal(migrate({ ...saved, run: { ...saved.run, state: { ...saved.run.state, picks: [{ first: 'zz', final: null }] } } }).run, null);
   setScenes([]);
   assert.equal(migrate(saved).run, null);
-  setScenes(ALL);
+  setScenes(LINE);
   assert.notEqual(migrate(saved).run, null);
 });
 
 test('version 2 saves load as they are: the streak, the worksheet and the generated runs are kept', () => {
-  setScenes(ALL);
+  setScenes(LINE);
   const storage = memory();
   const old = createStore(storage, { seed: seeded(7) });
   old.startUnit('opening', { now: NOW });
@@ -464,7 +472,7 @@ test('no em or en dash in the scene engine, the registry, the lesson files or th
 });
 
 test('an option with ends closes the scene when kept, and the debrief says what was not reached', () => {
-  const lesson = ALL.find((l) => l.moves.some((m) => m.options.some((o) => o.ends)));
+  const lesson = ENDS;
   assert.ok(lesson, 'no lesson uses ends');
   const i = lesson.moves.findIndex((m) => m.options.some((o) => o.ends));
   const ender = lesson.moves[i].options.find((o) => o.ends);

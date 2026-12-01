@@ -139,6 +139,11 @@ export default function Home() {
           <Week days={days()} label={text.habit.week(days().filter((d) => d.done).length)} />
         </section>
 
+        <a class="drillcard homepractice" href={paths.practice}>
+          <span class="drillcard__title">{copy.practice.homeLink}</span>
+          <span class="drillcard__text">{copy.practice.lead}</span>
+        </a>
+
         <section class="topicsec" aria-labelledby="topics-title">
           <h2 class="sechead" id="topics-title">{copy.home.topics}</h2>
           <ul class="topics">

@@ -1,7 +1,7 @@
 // Hash routes (BUILD-SPEC 3.2), so the back button works and the site stays static.
 import { createSignal } from 'solid-js';
 
-const KNOWN = ['topic', 'brief', 'room', 'debrief', 'moves', 'methods', 'worksheet', 'settings', 'custom'];
+const KNOWN = ['topic', 'brief', 'room', 'debrief', 'moves', 'methods', 'worksheet', 'settings', 'custom', 'practice', 'drill'];
 
 // A broken percent escape in the address must not stop the app loading.
 const decode = (x) => { try { return decodeURIComponent(x); } catch { return null; } };
@@ -17,8 +17,8 @@ export function parse(hash) {
     if (second === 'brief' && rest.length === 0) return { name, sub: 'brief', param: null };
     return { name: 'notfound', sub: null, param: null };
   }
-  // One topic's lessons: #/topic/<id>
-  if (name === 'topic') {
+  // One topic's lessons: #/topic/<id>. One practice drill: #/drill/<kind>
+  if (name === 'topic' || name === 'drill') {
     if (!second || rest.length) return NOT_FOUND;
     const param = decode(second);
     return param === null ? NOT_FOUND : { name, sub: null, param };
