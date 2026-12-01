@@ -1,0 +1,44 @@
+# Parley
+
+Practise hard conversations before you have them. Play it at https://parley.yaoke.pro
+
+You read the other person's line, say your own reply out loud, then pick the closest of four options. A coach tells you how it landed and why, using ideas from Getting to Yes and other published negotiation methods. Lessons cover pay reviews, rent and housemates, family plans, money between friends, and everyday services.
+
+Parley is a free static site. There is no account, no server and no AI at runtime. Your progress stays in your browser.
+
+Built with Claude. The author is not a negotiation expert, and the people and numbers in the lessons are made up. Treat it as practice, not professional advice.
+
+## Run it
+
+Needs Node 22 or later.
+
+```
+npm install
+npm run dev      # local server
+npm run check    # tests, then a production build into dist/
+```
+
+## Write your own scenario
+
+Open "Your scenarios" in the app. It has a prompt you can give any AI to write a scenario with you, and an example file. Scenarios are YAML files (`parley: 1`), checked when you upload them and kept only in your browser.
+
+## Layout
+
+- `src/scenes/<topic>/lessonN.js`: the lessons, written by hand.
+- `src/scenes/engine.js`: plays a lesson (pick, retry, coach notes, debrief).
+- `src/scenes/scenario.js`, `yaml.js`, `prompt.js`: custom scenario files.
+- `src/app/`: screens, styles and copy (Solid and Vite).
+- `design/<topic>/lessonN.mjs`: why each option is graded the way it is.
+- `content/salary/APPROACHES.md`: every approach name, the principle behind it and its published source.
+- `src/salary2/`: an older, generated salary case, kept but hidden from the home screen.
+- `test/`: `npm test`.
+
+Other scripts:
+
+- `npm run scenes`: lints the lessons (lengths, grades, no dashes) and writes readable copies to `content/<topic>/scenes/`.
+- `npm run design`: checks every option against `APPROACHES.md` and writes `content/design/COVERAGE.md`.
+- `npm run sync-salary` and `npm run golden` rebuild the older salary case from source files that are not in this repo.
+
+## Licence
+
+MIT. See `LICENSE`. The fonts in `public/fonts` are under the SIL Open Font License, with their licence files beside them.

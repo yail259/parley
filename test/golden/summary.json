@@ -1,0 +1,9 @@
+{
+  "source": "original source zip (the-negotiation-room-source.zip), before the engine refactor",
+  "setups": 16,
+  "states": 8901,
+  "transitions": 10202,
+  "endings": 5565,
+  "counterpartParagraphs": 103,
+  "statesWithoutStrongOption": 0
+}

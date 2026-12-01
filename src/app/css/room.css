@@ -1,0 +1,223 @@
+/* The room: the live turn. Tokens only. */
+
+/* ---------- top bar ----------
+   Wide: way out, stage, progress, move count, Brief, theme on one row.
+   Phones: way out, stage, Brief, theme on one row; progress and count on a slim second row. */
+.top__in--room .top__stage { flex: 0 0 auto; max-width: none; }
+.top__in--room .progress { flex: 1 1 var(--s-10); min-width: var(--s-8); }
+.chip__short { display: none; }
+.top__count {
+  flex: none;
+  font-size: var(--fs-small);
+  font-weight: var(--w-heavy);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.top__brief { position: relative; flex: none; height: var(--tap); margin: 0; padding: 0 var(--s-3) 0 var(--s-2); gap: var(--s-1); box-shadow: none; }
+.top__brief:active { transform: none; }
+.top__in--room > .iconbtn:last-child { margin-right: calc(var(--s-2) * -1); }
+.quiet__dot {
+  position: absolute;
+  top: calc(var(--dot) / -3);
+  right: calc(var(--dot) / -3);
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--r-pill);
+  background: var(--coral);
+  box-shadow: 0 0 0 var(--bw) var(--bg);
+}
+
+/* ---------- conversation ---------- */
+.talk, .turn { display: grid; gap: var(--gap-msg); }
+.turn { min-width: 0; }
+.tail { height: var(--none); }
+
+.scene { display: grid; justify-items: center; gap: var(--s-1); padding: var(--s-2) 0; text-align: center; }
+.scene__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  font-size: var(--fs-label);
+  font-weight: var(--w-heavy);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--teal-ink);
+}
+.scene__title::before, .scene__title::after { content: ""; flex: 1; height: var(--hair); background: var(--line); }
+.scene__note { max-width: var(--note-w); font-size: var(--fs-small); color: var(--ink-2); }
+/* What happens between two bubbles (you read the letter): plain text in the scene voice, no face and no bubble. */
+.scene__aside { max-width: var(--note-w); margin: var(--s-2) auto; font-size: var(--fs-small); font-style: italic; text-align: center; color: var(--ink-2); }
+/* What you said just before a lesson began: one line above her first bubble, the full width of the column. */
+.scene__aside--recap { max-width: none; margin: var(--none) auto var(--s-1); line-height: var(--lh-tight); }
+.doc__foot { padding: var(--s-2) var(--s-4) var(--s-3); border-top: var(--hair) solid var(--line); font-size: var(--fs-label); line-height: var(--lh-tight); color: var(--ink-2); }
+.coach__hold { margin-top: var(--s-2); font-size: var(--fs-small); color: var(--ink-2); }
+.debrief__flag { font-size: var(--fs-small); color: var(--ink-2); }
+
+.msg { display: grid; min-width: 0; }
+.msg--them {
+  grid-template-columns: var(--avatar) minmax(0, 1fr);
+  grid-template-areas: "avatar who" "avatar bubble";
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+  align-items: center;
+}
+.msg--more { grid-template-areas: "avatar bubble"; }
+.avatar {
+  grid-area: avatar;
+  align-self: start;
+  width: var(--avatar);
+  height: var(--avatar);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--sun);
+  color: var(--on-sun);
+  font-family: var(--font-press);
+  font-weight: var(--w-press);
+  font-size: var(--fs-body);
+  user-select: none;
+}
+.msg__who { grid-area: who; font-size: var(--fs-small); font-weight: var(--w-heavy); color: var(--ink); }
+.msg__role { font-weight: var(--w-body); color: var(--ink-2); }
+.bubble {
+  grid-area: bubble;
+  justify-self: start;
+  min-width: 0;
+  padding: var(--s-3) var(--s-5);
+  border-radius: var(--r-bubble);
+  border-top-left-radius: var(--r-nub);
+  background: var(--inset);
+  font-size: var(--fs-line);
+  font-weight: var(--w-speech);
+  line-height: var(--lh-speech);
+}
+.msg--more .bubble { border-top-left-radius: var(--r-bubble); }
+.msg--you { justify-items: end; row-gap: var(--s-1); padding-left: var(--s-10); }
+.msg__who--you { grid-area: auto; display: flex; align-items: center; gap: var(--s-2); }
+.msg__you { order: -1; }
+.msg--you .bubble {
+  grid-area: auto;
+  justify-self: end;
+  border-radius: var(--r-bubble);
+  border-top-right-radius: var(--r-nub);
+  background: var(--primary-tint);
+  font-size: var(--fs-choice);
+}
+
+/* a document inside the story */
+.doc { border: var(--bw-card) solid var(--control-line); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+.doc__table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); table-layout: fixed; }
+.doc__title { padding: var(--s-3) var(--s-4); font-family: var(--font-press); font-weight: var(--w-title); font-size: var(--fs-body); text-align: left; caption-side: top; }
+.doc__table th, .doc__table td { padding: var(--s-2) var(--s-3); border-top: var(--hair) solid var(--line); text-align: left; vertical-align: top; font-weight: var(--w-body); }
+.doc__table thead th { font-size: var(--fs-label); font-weight: var(--w-heavy); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.doc__table tbody th { font-weight: var(--w-heavy); }
+.doc__table th:first-child, .doc__table td:first-child { padding-left: var(--s-4); }
+.doc__row--differs td:last-child { background: var(--coral-tint); color: var(--coral-ink); font-weight: var(--w-heavy); }
+
+/* reply options: a thin edge, a darker ledge, a filled letter key. Selecting changes colours only. */
+.choose { margin-top: calc(var(--gap-block) - var(--gap-msg)); }
+.choose__title { margin-bottom: var(--s-3); font-family: var(--font-press); font-size: var(--fs-h2); font-weight: var(--w-title); line-height: var(--lh-tight); }
+.choices { display: grid; gap: var(--gap-choice); border: 0; margin: 0; padding: 0; min-width: 0; }
+.choice { position: relative; display: block; padding-bottom: var(--ledge-card); cursor: pointer; user-select: none; touch-action: manipulation; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice__card {
+  display: grid;
+  grid-template-columns: var(--key) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  min-height: var(--choice-min);
+  padding: var(--s-2) var(--s-5) var(--s-2) var(--s-3);
+  border: var(--bw-card) solid var(--control-line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 var(--ledge-card) 0 var(--control-ledge);
+  font-size: var(--fs-choice);
+  font-weight: var(--w-speech);
+  line-height: var(--lh-speech);
+  transition: transform var(--t-press), box-shadow var(--t-press), border-color var(--t-state), background-color var(--t-state);
+}
+.choice__key {
+  width: var(--key);
+  height: var(--key);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-key);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font-family: var(--font-press);
+  font-size: var(--fs-body);
+  font-weight: var(--w-press);
+  transition: background-color var(--t-state), color var(--t-state);
+}
+@media (hover: hover) {
+  .choice:hover .choice__card { border-color: var(--primary-soft); background: var(--hover-face); box-shadow: 0 var(--ledge-card) 0 var(--primary-soft); }
+}
+.choice:active .choice__card { transform: translateY(var(--ledge-card)); box-shadow: 0 0 0 var(--primary-soft); }
+.choice input:checked + .choice__card {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+  box-shadow: 0 var(--ledge-card) 0 var(--primary), 0 0 0 var(--hair) var(--primary);
+}
+.choice input:checked + .choice__card .choice__key { background: var(--primary); color: var(--on-primary); }
+.choice input:focus-visible + .choice__card { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-off); }
+
+/* The coach sheet is in lessons.css. */
+
+/* wide but short: tighter bubbles */
+@media (min-width: 40.0625rem) and (max-height: 50rem) {
+  .bubble { padding: var(--s-2) var(--s-4); }
+  .choose__title { margin-bottom: var(--s-2); }
+  .scene { padding: 0; }
+  .choice__card { padding-top: var(--s-1); padding-bottom: var(--s-1); }
+  .setup { padding-top: var(--s-1); padding-bottom: var(--s-1); }
+  .doc__table th, .doc__table td { padding-top: var(--s-1); padding-bottom: var(--s-1); }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 40rem) {
+  .top__in--room {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "leave stage brief theme" "prog prog prog count";
+    grid-template-rows: var(--tap) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--s-1);
+    row-gap: 0;
+    padding-top: var(--s-1);
+  }
+  .top__in--room .top__leave { grid-area: leave; }
+  .top__in--room .top__stage { grid-area: stage; justify-self: start; max-width: 100%; }
+  .chip__long { display: none; }
+  .chip__short { display: inline; }
+  .top__in--room .top__brief { grid-area: brief; }
+  .top__in--room > .iconbtn:last-child { grid-area: theme; }
+  .top__in--room .progress { grid-area: prog; }
+  .top__in--room .top__count { grid-area: count; padding-left: var(--s-2); }
+  .chip { height: var(--chip-h-tight); padding: 0 var(--s-2); font-size: var(--fs-label); }
+
+  .msg--them { grid-template-areas: "avatar who" "bubble bubble"; column-gap: var(--s-2); }
+  .msg--more { grid-template-areas: "bubble bubble"; }
+  .avatar { align-self: center; }
+  .msg--you { padding-left: var(--s-6); }
+  .bubble { padding: var(--s-2) var(--s-4); }
+  .choose__title { margin-bottom: var(--s-2); }
+  .choice__card { gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2); }
+  .doc__table th, .doc__table td { padding: var(--s-2); }
+}
+
+/* phones too narrow for a labelled Brief button and the date */
+/* phones: the day is in the scene line, so the chip keeps only the stage */
+@media (max-width: 26rem) {
+  .chip__when { display: none; }
+}
+@media (max-width: 23.4rem) {
+  .top__brief .quiet__text { display: none; }
+  .top__brief { width: var(--tap); padding: 0; }
+}
+@media (max-width: 22.4rem) {
+  .top__count { display: none; }
+  .top__in--room { grid-template-areas: "leave stage brief theme" "prog prog prog prog"; }
+  .msg__role { display: none; }
+}

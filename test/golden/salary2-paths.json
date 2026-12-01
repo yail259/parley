@@ -1,0 +1,59 @@
+{
+  "runs": 300,
+  "sha256": "1cdbbbafd2dcfab403a6c55c54c600284d47cd717f622cda88f7060e6e2ca700",
+  "sample": [
+    {
+      "id": "rh-opening",
+      "world": "COL/FAST/none/nooffer",
+      "path": [
+        "T1.p",
+        "T2.a",
+        "Q.who",
+        "Q.ladder"
+      ],
+      "result": "The problem is on the table, and you know who decides. No number yet."
+    },
+    {
+      "id": "r64g-number",
+      "world": "COL/FAST/none/nooffer",
+      "path": [
+        "T1n.d",
+        "T5N.c",
+        "T7N.c",
+        "T8.c"
+      ],
+      "result": "You said A$140,000 would do. It is now the most she will ask for."
+    },
+    {
+      "id": "rc8f-offer",
+      "world": "COL/FAST/none/offer",
+      "path": [
+        "T5.e",
+        "T7.d",
+        "T8.d"
+      ],
+      "result": "You said you are not looking while holding an offer. That can come out."
+    },
+    {
+      "id": "rice-capstone",
+      "world": "ANA/FREEZE/none/nooffer",
+      "path": [
+        "T1.p",
+        "T2.d",
+        "Q.today",
+        "Q.need",
+        "T1n.c",
+        "T1b.a",
+        "T1f.a",
+        "T5N.a",
+        "T7N.a",
+        "T8.b",
+        "F1.c",
+        "F2.d",
+        "T16.a",
+        "T22.c"
+      ],
+      "result": "You stayed on a letter you had not read: A$130,600 a year."
+    }
+  ]
+}

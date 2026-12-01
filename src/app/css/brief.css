@@ -1,0 +1,65 @@
+/* The brief: interests before positions, numbers last. Tokens only. */
+
+.brief { display: grid; gap: var(--s-8); }
+.bsec { display: grid; gap: var(--s-3); min-width: 0; }
+.bsec__head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
+.bsec__n {
+  width: var(--key);
+  height: var(--key);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-key);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font-family: var(--font-press);
+  font-weight: var(--w-press);
+  user-select: none;
+}
+.bsec__title { font-family: var(--font-press); font-size: var(--fs-h2); font-weight: var(--w-title); line-height: var(--lh-tight); }
+.bsec__desc { font-size: var(--fs-small); color: var(--ink-2); }
+.bsec__body { display: grid; gap: var(--s-3); min-width: 0; }
+.bsec__body b { font-weight: var(--w-heavy); }
+
+.brief__lead { font-size: var(--fs-line); font-weight: var(--w-speech); line-height: var(--lh-speech); }
+.brief__sub { margin-top: var(--s-2); }
+.brief__alt { padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--coral-tint); color: var(--ink); font-weight: var(--w-speech); }
+.brief__empty { padding: var(--s-3) var(--s-4); border: var(--bw-card) dashed var(--control-line); border-radius: var(--r-card); color: var(--ink-2); font-weight: var(--w-speech); }
+.brief__note, .brief__out { font-size: var(--fs-small); color: var(--ink-2); }
+.agreed { padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--strong-tint); }
+.agreed .label { color: var(--strong); }
+
+.needs { display: grid; gap: var(--s-2); counter-reset: need; }
+.needs li { position: relative; padding-left: var(--s-8); counter-increment: need; }
+.needs li::before { content: counter(need); position: absolute; left: 0; top: 0; width: var(--s-6); height: var(--s-6); display: grid; place-items: center; border-radius: var(--r-pill); background: var(--inset); font-family: var(--font-press); font-size: var(--fs-small); font-weight: var(--w-press); color: var(--ink-2); }
+
+.knows { display: grid; gap: var(--s-2); }
+.knows--in { margin-top: var(--s-2); }
+.know { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--inset); }
+.know__mark { width: var(--badge-sm); height: var(--badge-sm); display: grid; place-items: center; border-radius: var(--r-pill); }
+.know__mark .icon { width: var(--s-4); height: var(--s-4); }
+.know--yes { background: var(--strong-tint); }
+.know--yes .know__mark { background: var(--strong-fill); color: var(--on-badge); }
+.know--no .know__mark { border: var(--bw-card) solid var(--control-line); color: var(--ink-2); }
+.know__title { font-weight: var(--w-heavy); }
+.know__quote { font-weight: var(--w-speech); line-height: var(--lh-speech); }
+.know__from { margin-top: var(--s-1); font-size: var(--fs-small); color: var(--ink-2); }
+.know__ask { font-weight: var(--w-speech); color: var(--ink); }
+
+.opts, .stds { display: grid; gap: var(--s-2); }
+.opts > li, .stds > li { position: relative; padding-left: var(--s-5); }
+.opts > li::before, .stds > li::before { content: ""; position: absolute; left: var(--s-1); top: var(--bullet-top); width: var(--s-2); height: var(--s-2); border-radius: var(--r-pill); background: var(--teal); }
+.opts__label { font-weight: var(--w-strong); }
+
+/* numbers come last, and are set apart */
+.bsec--numbers { padding: var(--s-5); border: var(--bw-card) solid var(--line); border-radius: var(--r-card); }
+.nums { display: grid; gap: var(--s-4); }
+.num dd { display: grid; gap: var(--s-1); margin-top: var(--s-1); }
+.num__figure { font-family: var(--font-press); font-size: var(--fs-h2); font-weight: var(--w-title); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
+.num__from { font-size: var(--fs-small); color: var(--ink-2); }
+
+.sofar p { line-height: var(--lh-speech); }
+
+@media (max-width: 40rem) {
+  .brief { gap: var(--s-6); }
+  .bsec--numbers { padding: var(--s-4); }
+}

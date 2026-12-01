@@ -1,0 +1,212 @@
+/* Home (the next lesson, today, the topics, what is coming), a topic page (the lessons as a path), and the avatar
+   colours of the speakers. Tokens only: every colour and size is a var() from tokens.css. */
+
+/* ---------- a screen with no dock: the main button sits in the page ---------- */
+.shell--nodock { grid-template-rows: var(--top-h) minmax(0, 1fr); }
+.shell--nodock .col { padding-bottom: calc(var(--s-8) + env(safe-area-inset-bottom)); }
+
+/* ---------- the header: the coach, the name, the streak ---------- */
+.brand { display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; vertical-align: middle; }
+.brand__name { font-size: var(--fs-brand); letter-spacing: var(--track-brand); }
+.streakchip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--chip-h);
+  margin-right: var(--s-1);
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--inset);
+  color: var(--ink-3);
+  font-family: var(--font-press);
+  font-size: var(--fs-small);
+  font-weight: var(--w-press);
+  font-variant-numeric: tabular-nums;
+}
+.streakchip .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.streakchip.is-lit { background: var(--sun); color: var(--on-sun); }
+
+.home { gap: var(--s-5); }
+.home__lead { color: var(--ink-2); font-weight: var(--w-strong); line-height: var(--lh-tight); }
+.sechead { font-family: var(--font-press); font-size: var(--fs-h2); font-weight: var(--w-title); line-height: var(--lh-tight); }
+
+/* ---------- the next lesson: the one big card, with the one big button ---------- */
+.nextcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text face" "go go";
+  column-gap: var(--s-5);
+  row-gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-5) var(--s-6);
+  border: var(--bw-card) solid var(--primary-soft);
+  border-radius: var(--r-card);
+  background: var(--primary-tint);
+}
+.nextcard__text { grid-area: text; display: grid; gap: var(--s-1); min-width: 0; }
+.nextcard__eyebrow { color: var(--primary-text); }
+.nextcard__title { font-family: var(--font-press); font-size: var(--fs-next); font-weight: var(--w-title); line-height: var(--lh-tight); overflow-wrap: anywhere; }
+.nextcard__where { font-size: var(--fs-small); font-weight: var(--w-heavy); color: var(--ink-2); }
+.nextcard__skill { margin-top: var(--s-1); line-height: var(--lh-tight); }
+.nextcard__meta { font-size: var(--fs-small); font-weight: var(--w-heavy); color: var(--ink-2); }
+.nextcard__face { grid-area: face; align-self: start; }
+.nextcard__go { grid-area: go; display: flex; padding-bottom: var(--ledge); }
+.nextcard__go .btn { min-width: var(--btn-w); }
+
+/* ---------- today: the goal and the week, in one short row ---------- */
+.home .today { grid-template-columns: minmax(0, 1fr) var(--week-w); column-gap: var(--s-6); row-gap: var(--s-3); align-items: center; padding-top: var(--s-4); padding-bottom: var(--s-4); }
+.home .today__goal { padding-bottom: var(--none); }
+.home .today .week { grid-column: auto; padding-top: var(--none); border-top: 0; }
+.today__streak { line-height: var(--lh-tight); padding-top: var(--hair); }
+
+/* ---------- the topics ---------- */
+.topicsec { display: grid; gap: var(--s-3); }
+.topics { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+.topics > li { display: grid; min-width: 0; }
+.topiccard {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--s-1);
+  min-width: 0;
+  padding: var(--s-4);
+  border: var(--bw-card) solid var(--control-line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 var(--ledge-card) 0 var(--control-ledge);
+  margin-bottom: var(--ledge-card);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform var(--t-press), box-shadow var(--t-press), border-color var(--t-state), background-color var(--t-state);
+}
+@media (hover: hover) {
+  .topiccard:hover { border-color: var(--primary-soft); background: var(--hover-face); box-shadow: 0 var(--ledge-card) 0 var(--primary-soft); }
+  .step__link:hover .step__card { border-color: var(--primary-soft); background: var(--hover-face); box-shadow: 0 var(--ledge-card) 0 var(--primary-soft); }
+}
+.topiccard:active { transform: translateY(var(--ledge-card)); box-shadow: 0 0 0 var(--primary-soft); }
+.topiccard__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-width: 0; }
+.topiccard__title { min-width: 0; font-family: var(--font-press); font-size: var(--fs-h2); font-weight: var(--w-title); line-height: var(--lh-tight); }
+.topiccard__blurb { color: var(--ink-2); line-height: var(--lh-tight); padding-bottom: var(--s-2); }
+.topiccard__count { font-size: var(--fs-small); font-weight: var(--w-heavy); line-height: var(--lh-tight); }
+.topiccard__best { font-size: var(--fs-small); line-height: var(--lh-tight); color: var(--ink-2); }
+
+.tring { width: var(--tring); height: var(--tring); flex: none; }
+.tring__track, .tring__fill { fill: none; stroke-width: 4; }
+.tring__track { stroke: var(--track); }
+.tring__fill { stroke: var(--progress); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: var(--to); transform: rotate(-90deg); transform-origin: center; }
+.tring.is-all .tring__fill { stroke: var(--strong-fill); }
+.tring.is-fresh .tring__fill { animation: tringfill var(--t-count) var(--ease-out) var(--t-sheet) backwards; }
+@keyframes tringfill { from { stroke-dashoffset: var(--from); } }
+.tring__check { fill: none; stroke: var(--strong); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.tring__n { fill: var(--ink); font-family: var(--font-press); font-size: calc(var(--fs-label) * 0.72); font-weight: var(--w-press); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+
+/* ---------- coming next: a quiet list, not cards ---------- */
+.coming { display: grid; gap: var(--s-2); }
+.coming__list { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.coming__list li { padding: var(--s-1) var(--s-3); border: var(--bw-card) dashed var(--line); border-radius: var(--r-pill); color: var(--ink-2); font-size: var(--fs-small); }
+.homefoot { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: var(--hair) solid var(--line); }
+
+/* ---------- a topic page: the lessons as a path ---------- */
+.topichead { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
+.topichead__text { display: grid; gap: var(--s-1); min-width: 0; }
+.topichead__blurb { font-size: var(--fs-h2); font-weight: var(--w-strong); line-height: var(--lh-tight); }
+.course { display: grid; gap: var(--s-3); }
+.step { position: relative; min-width: 0; }
+/* the line that joins one stop to the next */
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--path-n) / 2 - var(--bw) / 2);
+  top: calc(var(--s-3) + var(--path-n));
+  bottom: calc(var(--s-6) * -1);
+  width: var(--bw);
+  background: var(--track);
+}
+.step.is-done:not(:last-child)::before { background: var(--strong-fill); }
+.step__link { display: grid; grid-template-columns: var(--path-n) minmax(0, 1fr); column-gap: var(--s-4); align-items: start; text-decoration: none; touch-action: manipulation; }
+.step__node {
+  position: relative;
+  z-index: 1;
+  width: var(--path-n);
+  height: var(--path-n);
+  margin-top: var(--s-3);
+  display: grid;
+  place-items: center;
+  border: var(--bw) solid var(--track);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-press);
+  font-weight: var(--w-press);
+}
+.step__node .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.step.is-done .step__node { border-color: var(--strong-fill); background: var(--strong-fill); color: var(--on-badge); }
+.step.is-next .step__node { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.step__card {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+  padding: var(--s-3) var(--s-4);
+  border: var(--bw-card) solid var(--control-line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 var(--ledge-card) 0 var(--control-ledge);
+  margin-bottom: var(--ledge-card);
+  transition: transform var(--t-press), box-shadow var(--t-press), border-color var(--t-state), background-color var(--t-state);
+}
+.step__link:active .step__card { transform: translateY(var(--ledge-card)); box-shadow: 0 0 0 var(--primary-soft); }
+.step.is-next .step__card { border-color: var(--primary); box-shadow: 0 var(--ledge-card) 0 var(--primary); }
+.step__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-width: 0; }
+.step__title { min-width: 0; font-family: var(--font-press); font-size: var(--fs-h2); font-weight: var(--w-title); line-height: var(--lh-tight); }
+.step__done { flex: none; display: inline-flex; align-items: center; gap: var(--s-1); color: var(--strong); font-size: var(--fs-small); font-weight: var(--w-heavy); }
+.step__done .icon { width: var(--icon-sm); height: var(--icon-sm); }
+.step__next {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--tag-h);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-press);
+  font-size: var(--fs-label);
+  font-weight: var(--w-press);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.step__skill { line-height: var(--lh-tight); }
+.step__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--none) var(--s-3); padding-top: var(--s-1); font-size: var(--fs-small); line-height: var(--lh-tight); }
+.step__meta { font-weight: var(--w-heavy); color: var(--ink-2); }
+.step__result { font-weight: var(--w-heavy); color: var(--ink); font-variant-numeric: tabular-nums; }
+.step__result.is-none { font-weight: var(--w-body); color: var(--ink-3); }
+
+/* ---------- the brief names its topic ---------- */
+.briefpage__topic { color: var(--teal-ink); }
+
+/* ---------- who is speaking: one colour each, the same on every line ---------- */
+.avatar--t1 { background: var(--teal); }
+.avatar--t2 { background: var(--coral); }
+.avatar--t3 { background: var(--primary); color: var(--on-primary); }
+
+/* ---------- the debrief: the face of the coach arrives with its mood ---------- */
+.debrief--scene .debrief__top .coachface { animation: pop var(--t-pop) var(--ease-out); }
+
+@media (min-width: 40.0625rem) {
+  .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 40rem) {
+  .nextcard { column-gap: var(--s-3); padding: var(--s-4); }
+  .nextcard__face .coachface { width: var(--coach-md) !important; height: var(--coach-md) !important; }
+  .nextcard__go .btn { width: 100%; }
+  .home .today { grid-template-columns: minmax(0, 1fr); }
+  .home .today .week { padding-top: var(--s-3); border-top: var(--hair) solid var(--line); }
+  .step__link { column-gap: var(--s-3); }
+  .step__card { padding: var(--s-3); }
+  .topichead__blurb { font-size: var(--fs-body); }
+}
+
+/* a little air under the top bar on the two pages with no lead picture */
+.home, .topicpage { padding-top: var(--s-2); }

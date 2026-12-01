@@ -1,0 +1,64 @@
+/* The hand-written lessons (src/scenes): the "say it out loud" step, the Wins line on the coach sheet, a tried reply in
+   its own grade's colour, and the list of what you left the room with on the debrief. Everything else is the room and
+   the debrief as they were. No colour literals here: tokens only. */
+
+/* ---------- say it first: sits where the reply cards will be ---------- */
+.sayfirst {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-5);
+  border: var(--bw-card) dashed var(--control-line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.sayfirst .sayfirst__title { margin-bottom: var(--none); }
+.sayfirst__text { color: var(--ink-2); }
+
+/* ---------- the coach sheet: what the move could win ---------- */
+.coach__wins { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); min-width: 0; line-height: var(--lh-tight); color: var(--ink); user-select: text; }
+.coach__winstext { min-width: 0; overflow-wrap: anywhere; font-weight: var(--w-strong); }
+.winstate {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--tag-h);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: var(--w-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+.winstate--won { background: var(--v-fill); color: var(--surface); }
+
+/* ---------- a reply already tried: the tag takes the colour of its grade (Fine is not Costly) ---------- */
+.choice--tried.choice--toned .choice__card, .choice--tried.choice--toned:hover .choice__card { border-color: var(--v-fill); }
+.choice--tried.choice--toned .choice__key { background: var(--v-tint); color: var(--v); }
+.choice--toned .choice__tried { background: var(--v-tint); }
+
+/* ---------- the debrief: what you left the room with ---------- */
+.wins { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.wins__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: start; min-width: 0; }
+.wins__row .grade { margin-top: var(--hair); }
+.wins__text { min-width: 0; overflow-wrap: anywhere; font-weight: var(--w-strong); }
+.wins__row--lost .wins__text { font-weight: var(--w-body); }
+.wins__cross { font-style: italic; color: var(--ink-2); }
+.wins__second {
+  display: inline-flex;
+  align-items: center;
+  height: var(--tag-h);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--inset);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: var(--w-heavy);
+  letter-spacing: var(--track-label);
+  line-height: var(--lh-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* "move 4", and a takeaway written as the end of a sentence, start with a capital on their own line. */
+.drow__text--cap::first-letter { text-transform: uppercase; }

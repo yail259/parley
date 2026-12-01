@@ -1,0 +1,86 @@
+{
+  "review/collaborative/0": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/collaborative/1": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/collaborative/2": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/hard/0": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/hard/1": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/hard/2": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/defensive/0": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/defensive/1": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/defensive/2": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/analytical/0": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/analytical/1": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "review/analytical/2": [
+    "Agreement | Staged raise secured",
+    "Fallback used | You accepted the outside job",
+    "Weak agreement | A$135k is the only commitment"
+  ],
+  "window": [
+    "Agreement | Fresh air, warmer hands",
+    "Fallback used | You moved to the lobby",
+    "Provisional agreement | A promising trial",
+    "Weak agreement | The discomfort is still there"
+  ],
+  "orange": [
+    "Agreement | One orange, two recipes",
+    "Fallback used | You baked with lemon",
+    "Weak agreement | A messy second step",
+    "Weak agreement | Two halves, two shortfalls"
+  ],
+  "claim": [
+    "Agreement | A$15,300 settlement",
+    "Fallback used | Valuation review requested",
+    "Unresolved | You have 48 hours",
+    "Weak agreement | A$13,600 settlement",
+    "Weak agreement | A$14,200 settlement"
+  ],
+  "supplier": [
+    "Agreement | Both deliveries secured",
+    "Fallback used | You booked the backup printer",
+    "Weak agreement | Friday is still at risk"
+  ]
+}

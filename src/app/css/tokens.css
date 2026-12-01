@@ -1,0 +1,411 @@
+/* The Negotiation Room: tokens. Direction A, "Bright and guided".
+   Every colour, size, weight and duration is set here. The other CSS files use var() only.
+   Media query sizes cannot be tokens in CSS. */
+
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/nunito-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  color-scheme: light;
+
+  /* ---- type: Figtree for reading, Nunito for the things you press ---- */
+  --font: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-press: "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --w-body: 400;
+  --w-speech: 500;
+  --w-strong: 600;
+  --w-heavy: 700;
+  --w-title: 800;
+  --w-press: 800;
+  --fs-title: 1.625rem;    /* case title */
+  --fs-h2: 1.25rem;        /* prompt, verdict title */
+  --fs-line: 1.25rem;      /* what the counterpart says */
+  --fs-choice: 1.0625rem;  /* reply options, your line */
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+  --fs-label: 0.8125rem;   /* short uppercase labels only */
+  --fs-btn: 1.125rem;
+  --fs-brand: 1.375rem;    /* the name in the header */
+  --fs-next: 1.625rem;     /* the title of the next lesson on home */
+  --track-brand: -0.01em;
+  --lh-tight: 1.2;
+  --lh-speech: 1.42;
+  --lh-body: 1.5;
+  --track-label: 0.07em;
+
+  /* ---- space ---- */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-10: 2.5rem;
+  --gutter: 1.5rem;
+  --col: 42.5rem;          /* the lesson column */
+  --dialog-w: 35rem;
+  --pad-top: 1.5rem;       /* above the case header */
+  --gap-block: 1.5rem;     /* between header, conversation and replies */
+  --gap-msg: 1rem;         /* between speech bubbles */
+  --gap-choice: 0.625rem;
+  --dock-pad: 1rem;
+  --tuck: -0.25rem;        /* lets a 44px target sit in a shorter row */
+
+  /* ---- sizes ---- */
+  --tap: 2.75rem;          /* 44px minimum target */
+  --btn-h: 3.375rem;
+  --btn-w: 13rem;
+  --top-h: 3.5rem;
+  --bar-h: 0.75rem;        /* progress bar */
+  --avatar: 2.75rem;
+  --spot: 6.5rem;          /* case picture, roomy screens */
+  --spot-mini: 2rem;
+  --key: 2.125rem;         /* letter key on a reply */
+  --badge: 2.75rem;
+  --badge-sm: 1.5rem;
+  --icon: 1.5rem;
+  --icon-sm: 1.25rem;
+  --chip-h: 1.875rem;
+  --chip-h-tight: 1.625rem;
+  --choice-min: 3.5rem;
+  --dock-min: 5.5rem;
+  --fade-h: 2.5rem;
+  --none: 0rem;
+  --dock-h: 5.5rem;        /* fixed bar heights: the dock and the top bar never grow */
+  --sheet-max: 70dvh;      /* the coach sheet: it scrolls inside itself past this */
+  --sheet-max-short: 80dvh; /* the coach sheet on a screen 700px tall or less */
+  --sheet-max-phone: 44dvh; /* the coach sheet on an upright phone: her reply stays readable above it */
+  --path-card-h: 8rem;     /* a lesson card on the home path: always this tall, played or not */
+  --path-cap-h: 9.25rem;   /* the capstone card */
+  --path-skill-lines: 2;   /* lines the skill line of a path card may take */
+  --path-cap-lines: 3;
+  --path-n: 2.25rem;       /* the round number badge on a path card */
+  --path-state-w: 4.5rem;  /* the state box on the right of a path card: always there */
+  --sheet-wide: 70rem;     /* the coach sheet on a screen 1024px wide or more: your move on the left, the other options beside it */
+  --reply-peek: 5.5rem;    /* how much of the conversation always stays in view above the coach sheet */
+  --coach-sm: 2.5rem;      /* the coach's face: coach sheet 40px, home and brief 64px, debrief 96px */
+  --coach-md: 4rem;
+  --coach-lg: 6rem;
+  --coach-head-h: 2.75rem; /* the coach sheet's header row */
+  --tag-h: 1.375rem;       /* small chips: a grade in the coach sheet, the tag on a tried reply */
+  --second-w: 8.5rem;      /* the quiet second button in the dock: its slot is always there */
+  --brief-w: 36rem;        /* the reading width of a brief */
+  --drawer-max: 92dvh;
+  --fs-hero: 3rem;
+  --w-hero: 800;
+  --ring: 3.5rem;          /* goal ring */
+  --tring: 3rem;           /* the progress ring of a topic */
+  --week-w: 17rem;         /* the week strip beside the goal on home */
+  --seg-h: 0.625rem;       /* skill bar */
+  --dot: 0.625rem;         /* the "new in your brief" dot */
+  --rest-gap: 0.5rem;      /* air above the row the conversation rests on */
+  --switch-w: 3rem;
+  --switch-h: 1.75rem;
+  --thumb: 1.25rem;
+  --rise: 1rem;            /* how far the coach text travels as the sheet opens */
+  --bullet-top: 0.65em;
+  --note-w: 34em;
+  --pop-from: 0.6;
+  --dim: 0.72;
+
+  /* ---- shape ---- */
+  --hair: 0.0625rem;
+  --bw: 0.125rem;
+  --bw-card: 0.09375rem;   /* 1.5px edge on cards and quiet buttons */
+  --ledge: 0.25rem;        /* the hard bottom edge that makes a control look pressable */
+  --ledge-down: 0.125rem;
+  --ledge-card: 0.1875rem;
+  --press: 0.125rem;
+  --r-card: 1rem;
+  --r-bubble: 1.25rem;
+  --r-nub: 0.375rem;
+  --r-btn: 1rem;
+  --r-key: 0.625rem;
+  --r-pill: 62rem;
+  --focus-w: 0.1875rem;
+  --focus-off: 0.1875rem;
+
+  /* ---- motion ---- */
+  --t-press: 80ms;
+  --t-state: 140ms;
+  --t-sheet: 240ms;        /* turn.js scrolls over the same time */
+  --t-pop: 240ms;
+  --t-count: 600ms;
+  --t-fill: 400ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --flip: 180deg;
+  --t-in: 280ms;           /* a bubble, a card or a page arriving */
+  --stagger: 45ms;         /* the gap between cards arriving one after another */
+  --t-reply: 220ms;        /* they answer a beat after you speak */
+  --rise-in: 0.5rem;       /* how far anything arriving travels */
+  --t-blink: 6.5s;         /* the coach blinks about this often */
+  --t-breathe: 4.4s;
+  --breathe: -0.125rem;
+  --hop: -0.375rem;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* ---- layers ---- */
+  --z-top: 10;
+  --z-fade: 15;
+  --z-dock: 20;
+  --z-sheet: 18;
+  --z-dialog: 40;
+
+  /* ---- colour: light ---- */
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --inset: #F3F4F7;
+  --track: #D5D9E2;
+  --line: #E1E4EA;
+  --control-line: #878DA1;   /* 1.5px edge of a reply card */
+  --control-ledge: #6C7288;  /* its darker bottom ledge */
+  --ink: #1A1D27;
+  --ink-2: #474E5D;
+  --ink-3: #626978;
+
+  --primary: #5B3FD6;
+  --progress: #5B3FD6;
+  --primary-edge: #4329A8;
+  --primary-text: #5B3FD6;
+  --primary-soft: #7B63E6;   /* edge of the quiet violet button */
+  --primary-tint: #EFEBFF;
+  --hover-face: #F7F5FF;
+  --on-primary: #FFFFFF;
+  --focus: #5B3FD6;
+
+  --off-face: #E6E8EE;
+  --off-edge: #CED2DB;
+  --off-ink: #5A6170;
+
+  /* cheerful accents: the case picture, the avatar, the deadline chip, the case label */
+  --sun: #FFC83D;
+  --sun-deep: #F2A60C;
+  --coral: #FF7A59;
+  --coral-tint: #FFECE6;
+  --coral-ink: #A3310F;
+  --teal: #12B5A5;
+  --teal-ink: #0A7268;
+  --on-sun: #1A1D27;
+  --spot-paper: #FFFFFF;
+  --spot-mark: #C9CEDA;
+
+  /* verdicts: text colour, tint for the sheet, fill for the badge */
+  --strong: #0F7A3D;
+  --strong-tint: #E3F6EA;
+  --strong-fill: #15924A;
+  --defensible: #8A5300;
+  --defensible-tint: #FFF1D6;
+  --defensible-fill: #B26B00;
+  --mistake: #B3261E;
+  --mistake-tint: #FDE7E5;
+  --mistake-fill: #D03A30;
+  --breach: #8E1B5E;
+  --breach-tint: #FBE6F1;
+  --breach-fill: #A62473;
+  --on-badge: #FFFFFF;
+  --recovery: var(--defensible);
+  --recovery-tint: var(--defensible-tint);
+  --recovery-fill: var(--defensible-fill);
+  --danger: #D03A30;
+  --danger-edge: #A52A22;
+  --on-danger: #FFFFFF;
+
+  --scrim: rgba(20, 23, 31, 0.55);
+  --shadow-float: 0 0.75rem 2.5rem rgba(20, 23, 31, 0.18);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0F1115;
+  --surface: #181B21;
+  --inset: #20242C;
+  --track: #333946;
+  --line: #2C313B;
+  --control-line: #6B7385;
+  --control-ledge: #868EA3;
+  --ink: #F2F4F7;
+  --ink-2: #B6BCC8;
+  --ink-3: #9199A8;
+
+  --primary: #765CF0;
+  --progress: #A996FF;
+  --primary-edge: #5340C4;
+  --primary-text: #A996FF;
+  --primary-soft: #8672E8;
+  --primary-tint: #241D4A;
+  --hover-face: #1C1A2E;
+  --on-primary: #FFFFFF;
+  --focus: #A996FF;
+
+  --off-face: #262B34;
+  --off-edge: #1B1F26;
+  --off-ink: #9BA3B2;
+
+  --sun: #FFC83D;
+  --sun-deep: #D48F00;
+  --coral: #FF8A6B;
+  --coral-tint: #3A1D14;
+  --coral-ink: #FFA088;
+  --teal: #2CCDBC;
+  --teal-ink: #5FD9CC;
+  --on-sun: #1A1D27;
+  --spot-paper: #F2F4F7;
+  --spot-mark: #B6BCC8;
+
+  --strong: #5BD08A;
+  --strong-tint: #12301F;
+  --strong-fill: #5BD08A;
+  --defensible: #F2B84B;
+  --defensible-tint: #33270D;
+  --defensible-fill: #F2B84B;
+  --mistake: #FF8A5C;
+  --mistake-tint: #3A1714;
+  --mistake-fill: #FF8A5C;
+  --breach: #E65C94;
+  --breach-tint: #3A1430;
+  --breach-fill: #DB4C87;
+  --on-badge: #0F1115;
+  --danger: #FF8A7A;
+  --danger-edge: #C9604F;
+  --on-danger: #0F1115;
+
+  --scrim: rgba(0, 0, 0, 0.66);
+  --shadow-float: 0 0.75rem 2.5rem rgba(0, 0, 0, 0.6);
+}
+
+/* the same dark values when the inline script did not run and the device prefers dark */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+  
+    --bg: #0F1115;
+    --surface: #181B21;
+    --inset: #20242C;
+    --track: #333946;
+    --line: #2C313B;
+    --control-line: #6B7385;
+    --control-ledge: #868EA3;
+    --ink: #F2F4F7;
+    --ink-2: #B6BCC8;
+    --ink-3: #9199A8;
+  
+    --primary: #765CF0;
+    --progress: #A996FF;
+    --primary-edge: #5340C4;
+    --primary-text: #A996FF;
+    --primary-soft: #8672E8;
+    --primary-tint: #241D4A;
+    --hover-face: #1C1A2E;
+    --on-primary: #FFFFFF;
+    --focus: #A996FF;
+  
+    --off-face: #262B34;
+    --off-edge: #1B1F26;
+    --off-ink: #9BA3B2;
+  
+    --sun: #FFC83D;
+    --sun-deep: #D48F00;
+    --coral: #FF8A6B;
+    --coral-tint: #3A1D14;
+    --coral-ink: #FFA088;
+    --teal: #2CCDBC;
+    --teal-ink: #5FD9CC;
+    --on-sun: #1A1D27;
+    --spot-paper: #F2F4F7;
+    --spot-mark: #B6BCC8;
+  
+    --strong: #5BD08A;
+    --strong-tint: #12301F;
+    --strong-fill: #5BD08A;
+    --defensible: #F2B84B;
+    --defensible-tint: #33270D;
+    --defensible-fill: #F2B84B;
+    --mistake: #FF8A5C;
+    --mistake-tint: #3A1714;
+    --mistake-fill: #FF8A5C;
+    --breach: #E65C94;
+    --breach-tint: #3A1430;
+    --breach-fill: #DB4C87;
+    --on-badge: #0F1115;
+    --danger: #FF8A7A;
+    --danger-edge: #C9604F;
+    --on-danger: #0F1115;
+  
+    --scrim: rgba(0, 0, 0, 0.66);
+    --shadow-float: 0 0.75rem 2.5rem rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* wide but short screens (small laptops, phones on their side): a tighter page */
+@media (min-width: 40.0625rem) and (max-height: 50rem) {
+  :root {
+    --spot: 3.5rem;
+    --fs-title: 1.375rem;
+    --pad-top: 0.5rem;
+    --gap-block: 0.75rem;
+    --gap-msg: 0.625rem;
+    --gap-choice: 0.5rem;
+    --choice-min: 3rem;      /* four replies must fit under her line at 720px tall */
+    --dock-pad: 0.75rem;
+  }
+}
+
+/* phones */
+@media (max-width: 40rem) {
+  :root {
+    --path-card-h: 8.75rem;
+    --path-cap-h: 11.25rem;
+    --path-state-w: 3.75rem;
+    --second-w: 7rem;
+    --gutter: 1rem;
+    --fs-title: 1.0625rem;
+    --fs-h2: 1.125rem;
+    --fs-line: 1.125rem;
+    --fs-choice: 1rem;
+    --fs-body: 1rem;
+    --fs-small: 1rem;
+    --top-h: 4.5rem;
+    --bar-h: 0.5rem;
+    --avatar: 1.75rem;
+    --spot: 4.5rem;
+    --key: 1.875rem;
+    --badge: 2.25rem;
+    --pad-top: 0.5rem;
+    --gap-block: 0.75rem;
+    --gap-msg: 0.75rem;
+    --gap-choice: 0.5rem;
+    --dock-pad: 0.75rem;
+    --dock-min: 5.125rem;
+    --dock-h: 5.125rem;
+    --fs-hero: 2.5rem;
+    --fs-brand: 1.25rem;
+    --fs-next: 1.375rem;
+    --r-bubble: 1.125rem;
+  }
+}
+
+/* the narrowest phones */
+@media (max-width: 22.5rem) {
+  :root {
+    --path-card-h: 13.75rem;
+    --path-cap-h: 16.5rem;
+    --path-skill-lines: 3;
+    --path-cap-lines: 4;
+    --fs-title: 1rem;
+    --fs-line: 1.0625rem;
+  }
+}

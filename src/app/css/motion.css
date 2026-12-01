@@ -1,0 +1,42 @@
+/* Motion: small, quick, and only opacity and transform, so nothing on the page is pushed about.
+   Everything here plays once as a thing arrives, except the coach's blink and breath.
+   base.css turns all of it off for people who ask for reduced motion. Tokens only. */
+
+@keyframes in-up { from { opacity: 0; transform: translateY(var(--rise-in)); } to { opacity: 1; transform: none; } }
+@keyframes in-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+@keyframes breathe { 0%, 100% { transform: none; } 50% { transform: translateY(var(--breathe)); } }
+@keyframes hop { 0% { transform: none; } 40% { transform: translateY(var(--hop)); } 100% { transform: none; } }
+
+/* ---------- a new screen settles in ---------- */
+.scroll > .col { animation: in-fade var(--t-in) var(--ease-out) backwards; }
+
+/* ---------- home and topic pages: the cards arrive one after another ---------- */
+.home > *, .topicpage > * { animation: in-up var(--t-in) var(--ease-out) backwards; }
+.topics > li, .course > .step { animation: in-up var(--t-in) var(--ease-out) backwards; }
+.home > :nth-child(2), .topicpage > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.home > :nth-child(3), .topicpage > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.home > :nth-child(n+4), .topicpage > :nth-child(n+4) { animation-delay: calc(var(--stagger) * 3); }
+.topics > li:nth-child(1), .course > .step:nth-child(1) { animation-delay: calc(var(--stagger) * 2); }
+.topics > li:nth-child(2), .course > .step:nth-child(2) { animation-delay: calc(var(--stagger) * 3); }
+.topics > li:nth-child(3), .course > .step:nth-child(3) { animation-delay: calc(var(--stagger) * 4); }
+.topics > li:nth-child(4), .course > .step:nth-child(4) { animation-delay: calc(var(--stagger) * 5); }
+.topics > li:nth-child(5), .course > .step:nth-child(5) { animation-delay: calc(var(--stagger) * 6); }
+.topics > li:nth-child(n+6), .course > .step:nth-child(n+6) { animation-delay: calc(var(--stagger) * 7); }
+
+/* ---------- the conversation: what you say, then their answer a beat later ---------- */
+.turn--last .msg--you { animation: in-up var(--t-in) var(--ease-out) backwards; }
+.turn--last .msg--reply { animation: in-up var(--t-in) var(--ease-out) var(--t-reply) backwards; }
+.turn--now > .msg--them, .turn--now > .scene__aside { animation: in-up var(--t-in) var(--ease-out) backwards; }
+
+/* the replies to choose from: one after another, under her line */
+.choose { animation: in-fade var(--t-in) var(--ease-out) backwards; }
+.choices > .choice { animation: in-up var(--t-in) var(--ease-out) backwards; }
+.choices > .choice:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.choices > .choice:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.choices > .choice:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+
+/* ---------- the coach: a blink now and then, a slow breath on the home card, a hop for a Best ---------- */
+.coach__eyes { transform-box: fill-box; transform-origin: center; animation: blink var(--t-blink) linear infinite; }
+.nextcard__face .coachface { animation: breathe var(--t-breathe) ease-in-out infinite; }
+.coach.is-rising[data-grade="best"] .coachface { animation: hop var(--t-in) var(--ease-spring) var(--t-sheet) backwards; }

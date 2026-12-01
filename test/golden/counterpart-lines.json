@@ -1,0 +1,723 @@
+[
+  {
+    "speaker": "Jordan",
+    "text": "I can hold it open for 48 hours and send the material today.",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "I can issue A$14,200 today. Shall I close the claim?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "I can record a counteroffer. What evidence would justify that amount?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "I can send A$15,300 in writing with the valuation basis. Shall I close the claim?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "I might have discretion there. Are you saying A$14,000 reflects the car’s value?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "I’ll note the file for independent review and send the submission instructions.",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "I’ll send the settlement details for your approval.",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "If you want us to review it, what evidence can you send?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "That’s A$14,200. I can approve that as a settlement figure.",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "That’s an asking price. Why would we use only the highest example?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "We can offer A$12,400. That’s the market value in our system.",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "Without an agreed comparison I can approve A$13,600. Shall I close the claim?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "Yes. That comparison gives A$15,300. I can approve that on this call.",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "Yes. We used a base-trim listing and made a mileage adjustment. I’ll send the table.",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Jordan",
+    "text": "You’re right to check the trim. What replacements did you find?",
+    "scenarios": [
+      "claim"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "Before we cut it, I only need the juice. Does that change anything for you?",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "Deal. I’ll get the other ingredients ready.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "I can juice it now and give you the rinds. Will that work?",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "I can make a smaller dressing. Do you still get enough zest?",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "I could use vinegar. I’d rather stick with my recipe if we can.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "I need that orange for my recipe. Can I take it?",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "I’m about to press it. Is there anything you need me to do first?",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "I’m holding the knife. Are you sure about halves?",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "If you can do it in a couple of minutes, yes. I can finish the rest of the dressing.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "Just the juice. It’s going into the dressing.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "Maybe. I’ll have to see what my recipe looks like with half.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "Okay. I’ll follow that plan.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "Okay. I’ll keep the rinds. They tend to get pretty crushed in this press.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "Thanks. I’ll use the juice for the dressing.",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Sam",
+    "text": "The grater is on the bench. How soon can I have the orange back?",
+    "scenarios": [
+      "orange"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "A$130k was an opening number. A$135k remains available. The meeting ending doesn’t change that.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "A$135k is the only signed figure today. Finance can decide on the second increase on Monday.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "A$150k fixed base, or is that total compensation? Can you substantiate it without sharing confidential material?",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "A$151k is the top of a broad range. What makes your scope comparable, and where do your responsibilities sit inside that range?",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Any second increase still needs approval.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Before I forward it, tell me why those roles match your scope. Finance will ask about staff management and on-call duties.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Finance can sign Friday at 3 pm if it has the case by 1 pm.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Finance looks at scope and internal pay consistency. An adjustment above my limit needs their signature.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Finance signed A$140k from day 60, with the existing office schedule.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Finance signed. A$135k base now, A$140k base on day 60, and your current office schedule. The letter is ready.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Finance’s next signing slot is Monday at 10 am. I can only commit to A$135k myself.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Friday gives us a clear decision point. I still need a case for how the role and pay line up.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I can only move this forward once we reset. I’m willing to discuss the scope and review process.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I can put that staged proposal and your current schedule in front of Finance with the scope comparison.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I can sign A$135k now if we settle this in the meeting. Anything more is a question for next quarter.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I can sign A$135k now. We’ll see what we can do about A$140k next quarter.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I can take the scope comparison forward after we clear up the outside offer you gave me.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I can talk about the role. Finance will want the band and a clear scope comparison.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I know the review is late. I’ve been covering three teams. If this is about who dropped the ball, I don’t have time for that.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I’ll send the A$135k letter. A review of the second step can remain on the calendar.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I’ll send you the countersigned letter and confirm the payroll dates.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I’ll use the two roles with matching on-call ownership. The third manages staff, so I’d leave that out. A$145k is above my authority.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I’m going to pause here. I can discuss scope and pay, but I need us to reset this conversation first.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "I’m willing to look at your role. I’m not discussing my respect for you as a condition of pay.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Let’s be precise. What’s changed in the role, what’s comparable and what are you asking me to commit to?",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Okay. Let’s talk about the work. Send the two roles with comparable ownership and on-call duties.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Thanks for bringing this up. I’d like to keep you here, and cash is tight this quarter. What did you have in mind?",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Thanks for correcting it. I’ll keep the decision grounded in the role evidence.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "That’s above the range I can authorize. I need to be able to defend anything I take to Finance.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "That’s the scope Finance will recognize. Use the matched base ranges and your on-call responsibilities.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "The role has changed. I can take that comparison to Finance. A$145k is above what I can authorize.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Those two roles fit the on-call scope. I’ll submit the staged base pay and current schedule as separate written terms.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "Understood. Let’s agree on a handover.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "We don’t match outside offers. I can do A$130k if we settle this now. What are you asking for?",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Maya",
+    "text": "You’re asking for time and a higher number. My offer is A$135k today. Have you checked what actually changes if you wait?",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Outside employer",
+    "text": "Confirmed in writing. You can accept the same offer until Monday at 5 pm.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Outside employer",
+    "text": "I’ll check with the hiring manager. I’ll confirm by Friday at 2 pm. Your existing Friday deadline still applies for now.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Outside employer",
+    "text": "We can’t extend this offer. It still expires at 5 pm today.",
+    "scenarios": [
+      "review"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "A$3,250 total. Two hundred on Friday and eight hundred on Wednesday. Both dates will be on the order.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "I can ask, but it would still be based on rushing all 1,000 packs.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "I can check our options quickly. What do you actually need by Friday?",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "I can keep discussing the schedule. I can’t change our capacity.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "I can try, but I still can’t guarantee Friday for a thousand. Wednesday is safe.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "I can’t get a revised quote before noon. Confirm your backup while you still can.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "I still can’t promise all 1,000 packs by Friday. The A$3,900 quote remains open for the rush attempt.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "I’ll send the order with the commitments we’ve discussed.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "No. The quantity is too large for our available finishing time.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "Okay. The planner locks the queue in ten minutes. There’s room for about 250 packs, and I’ll need the planner to confirm your slot.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "Our production planner locks the morning queue then. Finishing is the bottleneck. We can squeeze in about 250 packs.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "The planner confirms the 200 slot. I can send both dates at A$3,250 now.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "Understood. Let’s revisit regular orders after the event.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "We can confirm Wednesday in writing. Friday is still best effort for now.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "We can do that for A$3,250. I can guarantee Wednesday. I’ll need our planner to confirm Friday.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "We can fit 250 in the rush slot. Does your event really need the full thousand on Friday?",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "We need confirmation in ten minutes. The total is A$3,900 if all packs go through the rush queue.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "Yes. I’ll send the existing A$3,250 order now.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Taylor",
+    "text": "Yes. We can commit to both dates in writing for A$3,250 total.",
+    "scenarios": [
+      "supplier"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "And I’ve opened it twice. I’m staying here for another hour too.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "As long as the room gets some fresh air, I’m happy. What else could work?",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "Could you leave it open this time? I just opened it again.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "Fresh air is what I’m after. I can try swapping, though let’s check where the air actually hits.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "I can do that. We’ll have to keep getting up to change it, though.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "I guess we could try. Is that going to be enough for you?",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "I’d still like it open. What’s bothering you about it?",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "If the librarian says that’s okay, I’m happy to try it.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "Okay. Sounds like we’ll both be putting up with some of it.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "Sure. Let’s see how it feels once air starts moving.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "Thanks. I’ll leave this one open, then.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "That works. The air’s better here and I can see your papers have stopped moving.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "The air feels stale in here. I don’t mind where the fresh air comes in.",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "The librarian says we can open the corridor window. Shall we leave it like that?",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "We’ve switched, but the draught still hits both desks. Do you want to keep this setup?",
+    "scenarios": [
+      "window"
+    ]
+  },
+  {
+    "speaker": "Alex",
+    "text": "We’ve tried one cycle. My end got stuffy while it was closed. How’s your desk?",
+    "scenarios": [
+      "window"
+    ]
+  }
+]
