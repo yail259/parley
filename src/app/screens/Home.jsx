@@ -5,21 +5,21 @@ import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import Coach from '../ui/Coach.jsx';
 import ThemeToggle from '../ui/ThemeToggle.jsx';
-import { GoalRing, TopicRing, Week } from '../ui/Habit.jsx';
-import { units } from '../../salary2/index.js';
-import { topicList, comingNext } from '../lessons.js';
-import { nextUp, topicStats, lessonResult } from '../progress.js';
+import { GoalRing } from '../ui/Habit.jsx';
+import { topicList } from '../lessons.js';
+import { topicStats, suggestedTier } from '../progress.js';
+import { journey } from '../journey.js';
+import { dueKeys } from '../practice.js';
+import { Stars } from './Topic.jsx';
 import { lastSeen, setSeen } from '../seen.js';
 import { store } from '../store.js';
 import { go } from '../router.js';
 import { paths } from '../routes.js';
 import { copy } from '../copy.js';
 import { text } from '../content/loopcopy.js';
-import { dayOf, goal, streak, streakAlive, week } from '../habit.js';
+import { dayOf, goal, streak } from '../habit.js';
 import '../css/custom.css';
 
-const COMING = comingNext();
-const UNITS = units();
 
 // Home: one glance answers "what do I do next?". The card at the top is the next lesson, with the one big button.
 // Under it: today, the topics, your skills, what is coming. Everything is open from the first visit.
@@ -29,36 +29,30 @@ export default function Home() {
   const st = () => store.state();
   const [now, setNow] = createSignal(dayOf(new Date()));
   const n = createMemo(() => streak(st().sessions, now()));
-  const alive = createMemo(() => streakAlive(st().sessions, now()));
   const best = () => Math.max(st().bestStreak || 0, n());
   const g = createMemo(() => goal(st().sessions, now(), st().settings.dailyGoal));
-  const days = createMemo(() => week(st().sessions, now()));
-  const up = createMemo(() => nextUp(st(), TOPICS));
   const stats = createMemo(() => Object.fromEntries(TOPICS.map((t) => [t.id, topicStats(st(), t)])));
 
   // What home showed last time, to fill from. Read once, when the screen opens.
   const before = lastSeen();
-  const was = (id) => (before && before.topics[id]) || null;
-  const moved = (id) => { const w = was(id); const s = store.peek(); return !!w && topicStats(s, TOPICS.find((t) => t.id === id)).done > w.done; };
   const goalFresh = !!before && goal(store.peek().sessions, dayOf(new Date()), store.peek().settings.dailyGoal).done > before.goal;
 
-  // The card at the top.
-  const kind = () => { const u = up(); return !u ? 'next' : u.kind === 'next' && u.first ? 'start' : u.kind; };
-  const heroTitle = () => { const u = up(); if (!u) return ''; if (u.lesson) return u.lesson.title; const old = UNITS.find((x) => x.id === u.unit); return old ? old.title : ''; };
-  const heroWhere = () => { const u = up(); return u && u.lesson && u.topic ? copy.home.heroLesson(u.topic.title, u.lesson.n) : ''; };
-  const heroMeta = () => { const l = up() && up().lesson; return l ? (l.scene ? copy.home.sceneMeta(l.moves, l.minutes) : copy.home.lessonMeta(l.moves, l.minutes)) : ''; };
-  const heroText = () => {
-    const u = up();
-    if (!u || !u.lesson) return '';
-    if (u.kind !== 'replay') return u.lesson.skill;
-    const r = lessonResult(st(), u.lesson.id);
-    return r.best ? copy.home.heroReplay(r.best.best, r.best.total) : u.lesson.skill;
-  };
-  function primary() {
-    const u = nextUp(store.peek(), TOPICS);
-    if (!u) return;
-    go(u.kind === 'resume' ? paths.room : paths.briefOf(u.unit));
-  }
+  const jr = createMemo(() => journey(st()));
+  const due = createMemo(() => dueKeys(st(), now()).length);
+  // The one big card: carry on with an open run, else the next lesson on the path, else the next level of a lesson
+  // that has one left, else a drill.
+  const hero = createMemo(() => {
+    const s = st();
+    if (s.run && s.run.state) {
+      const nd = jr().chapters.flatMap((c) => c.nodes).find((x) => x.unit === s.run.state.unit);
+      return { unit: s.run.state.unit, eyebrow: copy.home.hero.resume, title: nd ? nd.title : '', text: '', go: copy.home.heroGo.resume, href: paths.room };
+    }
+    const cur = jr().current;
+    if (cur) return { unit: cur.unit, eyebrow: jr().stars ? copy.home.hero.next : copy.home.hero.start, title: cur.title, text: cur.card, lesson: cur, go: copy.home.heroGo.next, href: paths.briefOf(cur.unit) };
+    const up = jr().chapters.flatMap((c) => c.nodes).find((x) => !x.locked && x.stars < 3);
+    if (up) { const t = suggestedTier(s, up.unit); return { unit: up.unit, eyebrow: copy.journey.levelUp(copy.tiers.names[t]), title: up.title, text: copy.tiers.blurbs[t], go: copy.journey.play(copy.tiers.names[t]), href: paths.briefOf(up.unit) }; }
+    return { unit: '', eyebrow: copy.practice.title, title: copy.practice.kinds.quick.title, text: copy.practice.kinds.quick.text, go: copy.practice.start, href: paths.drillOf('quick') };
+  });
 
   onSettled(() => {
     // The best streak is only ever raised. The same call twice changes nothing.
@@ -104,83 +98,113 @@ export default function Home() {
       )}
     >
       <div class="page home">
-        <p class="home__lead">{copy.home.lead}</p>
         <Show when={!store.persistent()}><p class="persist" role="status">{copy.start.notSaving}</p></Show>
 
-        <Show when={up()}>
-          <section class="nextcard" data-kind={up().kind} data-unit={up().unit} aria-label={copy.home.hero[kind()]}>
-            <div class="nextcard__text">
-              <p class="eyebrow nextcard__eyebrow">{copy.home.hero[kind()]}</p>
-              <h2 class="nextcard__title">{heroTitle()}</h2>
-              <Show when={heroWhere()}><p class="nextcard__where">{heroWhere()}</p></Show>
-              <Show when={heroText()}><p class="nextcard__skill">{heroText()}</p></Show>
-              <Show when={heroMeta()}><p class="nextcard__meta">{heroMeta()}</p></Show>
+        <section class="rank" aria-label={copy.journey.rankLabel}>
+          <div class="rank__badge" aria-hidden="true">{jr().rank.level}</div>
+          <div class="rank__text">
+            <p class="eyebrow">{copy.journey.rank(jr().rank.level)}</p>
+            <h2 class="rank__name">{jr().rank.name}</h2>
+            <div class="rank__bar" role="progressbar" aria-label={copy.journey.toNext} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(jr().rank.ratio * 100)}>
+              <span class="rank__fill" style={{ width: Math.round(jr().rank.ratio * 100) + '%' }} />
             </div>
-            <div class="nextcard__face"><Coach size={96} mood={g().met ? 'cheer' : 'best'} /></div>
+            <p class="rank__meta">
+              <span>{copy.journey.stars(jr().stars, jr().maxStars)}</span>
+              <span>{copy.journey.endings(jr().endings, jr().maxEndings)}</span>
+              <Show when={jr().rank.next !== null}><span>{copy.journey.next(jr().rank.next - jr().stars, jr().rank.nextName)}</span></Show>
+            </p>
+          </div>
+        </section>
+
+        <Show when={hero()}>
+          <section class="nextcard" data-unit={hero().unit} aria-label={hero().eyebrow}>
+            <div class="nextcard__text">
+              <p class="eyebrow nextcard__eyebrow">{hero().eyebrow}</p>
+              <h2 class="nextcard__title">{hero().title}</h2>
+              <Show when={hero().text}><p class="nextcard__skill">{hero().text}</p></Show>
+              <Show when={hero().lesson} keyed>{(l) => <p class="nextcard__meta">{copy.home.sceneMeta(l.moves, l.minutes)}</p>}</Show>
+            </div>
             <div class="nextcard__go">
-              <Button act="primary" onClick={primary}>{copy.home.heroGo[kind()]}</Button>
+              <Button act="primary" onClick={() => go(hero().href)}>{hero().go}</Button>
             </div>
           </section>
         </Show>
 
-        <section class="card today" aria-label={text.home.todayTitle}>
-          <div class="today__goal">
+        <div class="homerow">
+          <a class="minicard" href={paths.practice}>
+            <span class="minicard__title">{copy.practice.homeLink}<Show when={due() > 0}><span class="due">{copy.practice.due(due())}</span></Show></span>
+            <span class="minicard__text">{due() > 0 ? copy.journey.reviewDue : copy.journey.drills}</span>
+          </a>
+          <div class="minicard minicard--today">
             <GoalRing ratio={g().ratio} met={g().met} done={g().done} fresh={goalFresh} />
-            <div class="today__text">
-              <p class="today__goaltext">{g().met && g().done === g().goal ? text.habit.met : text.habit.today(g().done, g().goal)}</p>
-              <p class="small today__streak" data-streak={n()}>
-                {n() > 0 ? text.habit.streak(n()) : text.habit.none}
-                <Show when={n() === 0}>{'. ' + text.habit.noneHint}</Show>
-                <Show when={n() > 0 && best() > n()}>{'. ' + text.habit.best(best())}</Show>
-                <Show when={alive()}>{'. ' + text.habit.keep}</Show>
-              </p>
-            </div>
+            <span class="minicard__text">
+              {g().met && g().done === g().goal ? text.habit.met : text.habit.today(g().done, g().goal)}
+              <br />{n() > 0 ? text.habit.streak(n()) : text.habit.none}<Show when={n() > 0 && best() > n()}>{'. ' + text.habit.best(best())}</Show>
+            </span>
           </div>
-          <Week days={days()} label={text.habit.week(days().filter((d) => d.done).length)} />
-        </section>
+        </div>
 
-        <a class="drillcard homepractice" href={paths.practice}>
-          <span class="drillcard__title">{copy.practice.homeLink}</span>
-          <span class="drillcard__text">{copy.practice.lead}</span>
-        </a>
+        <section class="journey" aria-labelledby="journey-title">
+          <h2 class="sechead" id="journey-title">{copy.journey.title}</h2>
+          <For each={jr().chapters}>
+            {(c, ci) => (
+              <section class={['chapter', { 'is-locked': !c.open }]} data-chapter={c.id}>
+                <header class="chapter__head">
+                  <p class="eyebrow">{copy.journey.chapter(ci() + 1)}</p>
+                  <h3 class="chapter__title">{c.title}</h3>
+                  <p class="chapter__blurb">{c.blurb}</p>
+                  <p class="chapter__count">{copy.journey.done(c.done, c.nodes.length)}</p>
+                </header>
+                <ol class="trail">
+                  <For each={c.nodes}>
+                    {(nd, k) => (
+                      <li class={['node', { 'is-boss': nd.boss, 'is-locked': nd.locked, 'is-current': nd.current, 'is-played': nd.played }]} style={{ '--k': k() }}>
+                        <a class="node__link" href={nd.locked ? undefined : paths.briefOf(nd.unit)} aria-disabled={nd.locked ? 'true' : undefined} data-unit={nd.unit}>
+                          <span class="node__dot" aria-hidden="true">
+                            <Show when={nd.locked} fallback={<Show when={nd.boss} fallback={<Show when={nd.played} fallback={k() + 1}><Icon name="check" /></Show>}>★</Show>}>
+                              <svg viewBox="0 0 24 24" class="node__lock"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" /></svg>
+                            </Show>
+                          </span>
+                          <span class="node__body">
+                            <Show when={nd.boss || nd.current}>
+                              <span class="node__tags">
+                                      <Show when={nd.boss}><span class="step__boss">{copy.boss.tag}</span></Show>
+                              </span>
+                            </Show>
+                            <span class="node__title">{nd.title}</span>
+                            <span class="node__meta">
+                              <Show when={nd.played} fallback={<span>{nd.locked ? copy.journey.lockedShort : nd.card}</span>}>
+                                <Stars n={nd.stars} />
+                                <Show when={nd.of}><span>{copy.endings.found(nd.endings, nd.of)}</span></Show>
+                              </Show>
+                            </span>
+                          </span>
+                        </a>
+                      </li>
+                    )}
+                  </For>
+                </ol>
+              </section>
+            )}
+          </For>
+        </section>
 
         <section class="topicsec" aria-labelledby="topics-title">
-          <h2 class="sechead" id="topics-title">{copy.home.topics}</h2>
-          <ul class="topics">
+          <h2 class="sechead" id="topics-title">{copy.journey.byTopic}</h2>
+          <ul class="topicchips">
             <For each={TOPICS}>
-              {(t) => {
-                const s = () => stats()[t.id];
-                return (
-                  <li>
-                    <a class={['topiccard', { 'is-done': s().done === s().of }]} href={paths.topicOf(t.id)} data-topic={t.id}>
-                      <span class="topiccard__head">
-                        <span class="topiccard__title">{t.title}</span>
-                        <TopicRing done={s().done} of={s().of} from={was(t.id) ? was(t.id).ratio : undefined} fresh={moved(t.id)} label={copy.home.topicRing(t.title, s().done, s().of)} />
-                      </span>
-                      <span class="topiccard__blurb">{t.blurb}</span>
-                      <span class="topiccard__best">{s().done > 0 ? copy.home.topicBest(s().best, s().moves) : copy.home.topicNew}</span>
-                    </a>
-                  </li>
-                );
-              }}
+              {(t) => (
+                <li>
+                  <a class="topicchip" href={paths.topicOf(t.id)} data-topic={t.id}>
+                    <span>{t.title}</span>
+                    <span class="topicchip__count">{stats()[t.id].done + '/' + stats()[t.id].of}</span>
+                  </a>
+                </li>
+              )}
             </For>
-            <li>
-              <a class="topiccard topiccard--add" href={paths.custom} data-topic="add">
-                <span class="topiccard__title">{copy.home.ownTitle}</span>
-                <span class="topiccard__blurb">{copy.home.ownBlurb}</span>
-              </a>
-            </li>
+            <li><a class="topicchip topicchip--add" href={paths.custom} data-topic="add">{copy.home.ownTitle}</a></li>
           </ul>
         </section>
-
-        <Show when={COMING.length}>
-          <section class="coming" aria-labelledby="coming-title">
-            <h2 class="label" id="coming-title">{copy.home.coming}</h2>
-            <ul class="coming__list">
-              <For each={COMING}>{(c) => <li>{c}</li>}</For>
-            </ul>
-          </section>
-        </Show>
 
         <footer class="homefoot">
           <p class="small"><a class="link link--small" href={paths.methods}>{copy.home.methods}</a></p>

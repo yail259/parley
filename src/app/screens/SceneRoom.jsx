@@ -258,7 +258,7 @@ export default function SceneRoom(props) {
     if (cz) setSay(cz.quiet ? copy.scene.quiet : copy.room.live(GRADE_LABEL[cz.grade], cz.approach.name));
     const row = lesson() ? rowsOf(lesson(), store.peek().run.state).pop() : null;
     if (row) announceLine({ lineId: row.n + ':' + row.you.id, speaker: row.speaker, text: row.reply, runId: store.peek().run.state.id });
-    if (primary) primary.focus({ preventScroll: true });
+    if (primary) primary.focus({ preventScroll: true, focusVisible: false });
   }
 
   // The clock ran out: the weakest line comes out, and the move is final.
@@ -270,7 +270,7 @@ export default function SceneRoom(props) {
     setSay(copy.scene.froze);
     const row = lesson() ? rowsOf(lesson(), store.peek().run.state).pop() : null;
     if (row) announceLine({ lineId: row.n + ':' + row.you.id, speaker: row.speaker, text: row.reply, runId: store.peek().run.state.id });
-    if (primary) primary.focus({ preventScroll: true });
+    if (primary) primary.focus({ preventScroll: true, focusVisible: false });
   }
 
   function doNext() {
@@ -400,7 +400,7 @@ export default function SceneRoom(props) {
       <div class="coach__in">
         <div class="coach__main">
           <div class="coach__head">
-            <Coach size={40} mood="neutral" />
+            <Coach size={32} mood="neutral" />
             <p class="coach__name">{copy.coach.name}</p>
           </div>
           <p class="coach__note">{c().timedOut ? copy.scene.froze : copy.scene.quiet}</p>
@@ -418,7 +418,7 @@ export default function SceneRoom(props) {
         <div class={['coach__in', { 'coach__in--two': full() }]}>
           <div class="coach__main">
             <div class="coach__head">
-              <Coach size={40} mood={c().grade} />
+              <Coach size={32} mood={c().grade} />
               <p class="coach__name">{copy.coach.name}</p>
               <Show when={c().secondTry}><p class="coach__tag">{copy.room.secondTry}</p></Show>
               <p class="coach__chips">
@@ -524,10 +524,18 @@ export default function SceneRoom(props) {
               <Show
                 when={step() === 'pick'}
                 fallback={(
-                  <div class="choose sayfirst">
-                    <h2 class="choose__title sayfirst__title">{SAY_PROMPT}</h2>
-                    <p class="sayfirst__text">{SAY_ALOUD}</p>
-                  </div>
+                  <button type="button" class="choose sayfirst" onClick={act}>
+                    <span class="sayfirst__mic" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
+                    </span>
+                    <span class="sayfirst__words">
+                      <span class="sayfirst__title">{SAY_PROMPT}</span>
+                      <span class="sayfirst__text">{copy.scene.sayHint}</span>
+                    </span>
+                    <span class="sayfirst__go" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                    </span>
+                  </button>
                 )}
               >
                 <form class="choose" autocomplete="off" onSubmit={(e) => e.preventDefault()}>

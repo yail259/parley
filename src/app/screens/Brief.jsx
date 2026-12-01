@@ -11,6 +11,7 @@ import { go, replace } from '../router.js';
 import { paths } from '../routes.js';
 import { copy } from '../copy.js';
 import { currentUnit, knownUnit, sceneBrief, topicList, topicOfUnitId } from '../lessons.js';
+import { journeyLocked } from '../journey.js';
 import { nextUp, bossLocked, tierStatus, suggestedTier, endingsFound } from '../progress.js';
 import { topicInfo } from '../../scenes/topics.js';
 import { isSceneUnit } from '../../scenes/index.js';
@@ -131,6 +132,7 @@ export default function Brief(props) {
   const [asking, setAsking] = createSignal(false);
   const scene = () => isSceneUnit(unitId());
   const locked = createMemo(() => { const t = topicList().find((x) => x.id === topicId()); const l = t && t.lessons.find((x) => x.id === unitId()); return !!t && !!l && bossLocked(st(), t, l); });
+  const pathLocked = createMemo(() => !locked() && journeyLocked(st(), unitId()));
   const tiers = createMemo(() => tierStatus(st(), unitId()));
   const [chosen, setChosen] = createSignal(null);
   const tier = () => { const c = chosen(); return c && tiers()[c].open ? c : suggestedTier(st(), unitId()); };
@@ -144,7 +146,7 @@ export default function Brief(props) {
   }
   function start() {
     if (mine()) { go(paths.room); return; }
-    if (locked()) return;
+    if (locked() || pathLocked()) return;
     if (store.peek().run) { setAsking(true); return; }   // another unit is open: ask before putting it away
     begin();
   }
@@ -155,11 +157,12 @@ export default function Brief(props) {
     <>
       <Shell
         top={<TopBar title={data().title} back={{ label: copy.brief.backTopic(topicInfo(topicId()).title), href: paths.topicOf(topicId()) }} right={<ThemeToggle />} />}
-        dock={<Button onClick={start} disabled={locked() && !mine()}>{mine() ? copy.brief.backToMeeting : copy.brief.start}</Button>}
+        dock={<Button onClick={start} disabled={(locked() || pathLocked()) && !mine()}>{mine() ? copy.brief.backToMeeting : copy.brief.start}</Button>}
       >
         <div class="page page--brief" data-unit={unitId()}>
           <BriefText data={data()} />
           <Show when={locked()}><p class="note bosslock">{copy.boss.locked}</p></Show>
+          <Show when={pathLocked()}><p class="note bosslock">{copy.journey.locked}</p></Show>
           <Show when={scene() && !mine()}>
             <TierPicker tiers={tiers()} value={tier()} onPick={setChosen} />
           </Show>

@@ -209,3 +209,27 @@ test('a branching scenario file reads, plays and comes back the same', () => {
   const broken = scenarioYaml({ ...OPENING, moves: OPENING.moves.map((m, i) => (i === 0 ? { ...m, options: m.options.map((o) => ({ ...o, to: 'nowhere' })) } : m)) });
   assert.ok(readScenario(broken).errors.some((e) => /to names nothing/.test(e)));
 });
+
+test('the path: every lesson is on it once, each opens after the one before, and stars set your rank', async () => {
+  const { CHAPTERS, journey, journeyLocked, rankOf } = await import('../src/app/journey.js');
+  setScenes(ALL);
+  const all = Object.entries(ALL).flatMap(([t, ls]) => ls.map((l) => 'scene-' + t + '-' + l.id));
+  const onPath = CHAPTERS.flatMap((c) => c.units);
+  assert.deepEqual(onPath.slice().sort(), all.slice().sort(), 'every lesson is on the path, once');
+  const empty = { lessons: {} };
+  assert.equal(journeyLocked(empty, onPath[0]), false);
+  assert.equal(journeyLocked(empty, onPath[1]), true);
+  assert.equal(journeyLocked({ lessons: { [onPath[0]]: { plays: 1 } } }, onPath[1]), false);
+  assert.equal(journeyLocked({ lessons: { [onPath[5]]: { plays: 1 } } }, onPath[5]), false, 'a lesson played before the path existed stays open');
+  assert.equal(journeyLocked(empty, 'scene-custom-mine'), false);
+  // A final talk comes after every other lesson of its topic.
+  for (const [t, ls] of Object.entries(ALL)) for (const l of ls.filter((x) => x.boss)) {
+    const at = onPath.indexOf('scene-' + t + '-' + l.id);
+    for (const o of ls.filter((x) => !x.boss)) assert.ok(onPath.indexOf('scene-' + t + '-' + o.id) < at, l.id + ' comes after ' + o.id);
+  }
+  const j = journey({ lessons: { [onPath[0]]: { plays: 1, cleared: ['learn', 'practice'] } } });
+  assert.equal(j.stars, 2); assert.equal(j.maxStars, all.length * 3);
+  assert.equal(j.current.unit, onPath[1]);
+  assert.deepEqual([rankOf(0).name, rankOf(3).name, rankOf(57).name], ['Newcomer', 'Asker', 'Master']);
+  assert.equal(rankOf(5).next, 8);
+});

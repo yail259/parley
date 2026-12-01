@@ -5,6 +5,7 @@ import Icon from '../ui/Icon.jsx';
 import ThemeToggle from '../ui/ThemeToggle.jsx';
 import { TopicRing } from '../ui/Habit.jsx';
 import { topicList } from '../lessons.js';
+import { journeyLocked } from '../journey.js';
 import { bossLocked, endingsFound, lessonResult, tierStatus, topicStats } from '../progress.js';
 import { DEFAULT_TOPIC } from '../../scenes/topics.js';
 import { CUSTOM_TOPIC } from '../../scenes/scenario.js';
@@ -41,7 +42,7 @@ export default function Topic(props) {
   const stats = createMemo(() => (topic() ? topicStats(st(), topic()) : { done: 0, of: 0, best: 0, moves: 0, next: null }));
   const result = (l) => lessonResult(st(), l.id);
   const open = (l) => { const r = st().run; return !!r && r.state.unit === l.id; };
-  const locked = (l) => (topic() ? bossLocked(st(), topic(), l) : false);
+  const locked = (l) => (topic() ? bossLocked(st(), topic(), l) || journeyLocked(st(), l.id) : false);
 
   onSettled(() => { if (!topic()) replace(paths.home); });
 
@@ -71,7 +72,7 @@ export default function Topic(props) {
                       <Show when={!result(l).played && stats().next === l}><span class="step__next">{open(l) ? copy.home.primaryContinue : copy.topic.start}</span></Show>
                     </span>
                     <Show when={l.boss}><span class="step__boss">{copy.boss.tag}</span></Show>
-                    <span class="step__skill">{locked(l) ? copy.boss.locked : l.skill}</span>
+                    <span class="step__skill">{locked(l) ? (l.boss ? copy.boss.locked : copy.journey.locked) : l.skill}</span>
                     <span class="step__foot">
                       <span class="step__meta">{l.scene ? copy.home.sceneMeta(l.moves, l.minutes) : copy.home.lessonMeta(l.moves, l.minutes)}</span>
                       <Show when={l.scene && result(l).played}><Stars n={tierStatus(st(), l.id).stars} /></Show>
