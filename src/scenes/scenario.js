@@ -288,4 +288,10 @@ export function removeScenario(id, s = storage()) {
   s.setItem(STORE_KEY, JSON.stringify(storedTexts(s).filter((x) => x.id !== id)));
 }
 
+// "Reset everything" means everything: an uploaded scenario can be the most personal thing saved here.
+export function clearScenarios(s = storage()) {
+  if (!s) return;
+  try { s.removeItem(STORE_KEY); } catch { /* storage is off: nothing was kept */ }
+}
+
 export const scenarioText = (id, s = storage()) => (storedTexts(s).find((x) => x.id === id) || {}).text || null;

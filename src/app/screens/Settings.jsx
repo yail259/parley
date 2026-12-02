@@ -3,6 +3,7 @@ import Shell from '../ui/Shell.jsx';
 import TopBar from '../ui/TopBar.jsx';
 import Button from '../ui/Button.jsx';
 import Dialog from '../ui/Dialog.jsx';
+import { forgetCustom } from '../../scenes/index.js';
 import { store } from '../store.js';
 import { go } from '../router.js';
 import { paths } from '../routes.js';
@@ -55,6 +56,7 @@ export default function Settings() {
   function reset() {
     setAsking(false);
     store.reset();
+    forgetCustom();
     applyTheme();
     go(paths.home);
   }

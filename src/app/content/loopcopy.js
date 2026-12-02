@@ -137,7 +137,7 @@ export const text = {
     goalHint: 'Lessons or sittings a day. One is enough.',
     offer: 'Outside offer (the whole conversation)',
     reset: 'Reset',
-    resetText: 'Delete everything saved on this device: your run, streak, skills, history and worksheet.',
+    resetText: 'Delete everything saved on this device: your run, streak, skills, history, worksheet and your own scenarios.',
     resetButton: 'Reset everything',
     resetTitle: 'Delete everything?',
     resetBody: 'This cannot be undone.',

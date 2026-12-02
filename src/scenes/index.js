@@ -3,7 +3,7 @@
 // Under Vite the files are found at build time. Outside Vite (node tests, scripts) nothing is found, and the caller
 // hands the lessons in with setScenes().
 import { DEFAULT_TOPIC, topicOrder } from './topics.js';
-import { CUSTOM_TOPIC, storedScenarios } from './scenario.js';
+import { CUSTOM_TOPIC, clearScenarios, storedScenarios } from './scenario.js';
 
 let found = {};
 try {
@@ -44,6 +44,12 @@ fill(groups);
 export function refreshCustom(lessons = storedScenarios()) {
   groups = { ...groups, [CUSTOM_TOPIC]: lessons };
   fill(groups);
+}
+
+// "Reset everything": the uploaded scenarios go too, from the browser and from the lists on screen.
+export function forgetCustom() {
+  clearScenarios();
+  refreshCustom([]);
 }
 
 export const UNIT_PREFIX = 'scene-';

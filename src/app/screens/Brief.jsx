@@ -11,7 +11,7 @@ import { go, replace } from '../router.js';
 import { paths } from '../routes.js';
 import { copy } from '../copy.js';
 import { currentUnit, knownUnit, sceneBrief, topicList, topicOfUnitId } from '../lessons.js';
-import { journeyLocked } from '../journey.js';
+import { journey, journeyLocked } from '../journey.js';
 import { COACH_URL, coachReady } from '../coach.js';
 import { nextUp, bossLocked, tierStatus, suggestedTier, endingsFound } from '../progress.js';
 import { topicInfo } from '../../scenes/topics.js';
@@ -112,7 +112,13 @@ export function Endings(props) {
 export default function Brief(props) {
   const st = () => store.state();
   // "#/brief" alone goes to the next lesson not yet done.
-  const fallback = () => { const u = nextUp(st(), topicList()); return u && u.unit ? u.unit : 'capstone'; };
+  // The path decides what is next: the next lesson of a topic can still be locked on the path.
+  const fallback = () => {
+    const cur = journey(st()).current;
+    if (cur && cur.unit) return cur.unit;
+    const u = nextUp(st(), topicList());
+    return u && u.unit ? u.unit : 'capstone';
+  };
   // A generated lesson whose number now has a hand-written lesson opens the hand-written one.
   const unitId = createMemo(() => (props.route.param && known(props.route.param) ? currentUnit(props.route.param) : fallback()));
   const open = () => st().run;

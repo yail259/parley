@@ -6,6 +6,7 @@ import Dialog from '../ui/Dialog.jsx';
 import ThemeToggle from '../ui/ThemeToggle.jsx';
 import { route, go } from '../router.js';
 import { paths } from '../routes.js';
+import { forgetCustom } from '../../scenes/index.js';
 import { store } from '../store.js';
 import { applyTheme } from '../theme.js';
 import { copy } from '../copy.js';
@@ -27,6 +28,7 @@ export default function Broken(props) {
   function wipe() {
     setAsking(false);
     store.reset();
+    forgetCustom();
     applyTheme();
     if (route().name !== 'home') go(paths.home);
     props.reset();

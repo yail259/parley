@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onCleanup, onSettled, Show } from 'solid-js';
+import { createSignal, For, onCleanup, onSettled, Show } from 'solid-js';
 import Shell from '../ui/Shell.jsx';
 import TopBar from '../ui/TopBar.jsx';
 import Button from '../ui/Button.jsx';
@@ -20,22 +20,24 @@ const newSeed = () => { try { const a = new Uint32Array(1); crypto.getRandomValu
 // through the review queue.
 export default function Drill(props) {
   const kind = () => (KINDS.includes(props.route.param) ? props.route.param : null);
-  const [round, setRound] = createSignal(0);   // bumps on "Play again", so every memo below is built afresh
-  const rand = createMemo(() => { round(); return rng(newSeed()); });
+  const [round, setRound] = createSignal(0);   // bumps on "Play again", so the drill below is built afresh
   const title = () => (kind() ? copy.practice.kinds[kind()].title : '');
   onSettled(() => { if (!kind()) replace(paths.practice); });
   return (
     <Shell noDock top={<TopBar title={title()} back={{ label: copy.practice.title, href: paths.practice }} right={<ThemeToggle />} />}>
       <div class="page drill" data-drill={kind() || ''}>
-        <Show when={round() >= 0 && kind()} keyed>
-          {(k) => (
-            <Show when={round() + 1} keyed>
-              {() => (k === 'quick' ? <Quick rand={rand()} again={() => setRound(round() + 1)} />
-                : k === 'slip' ? <Slip rand={rand()} again={() => setRound(round() + 1)} />
-                  : k === 'fix' ? <Fix rand={rand()} again={() => setRound(round() + 1)} />
-                    : <Side rand={rand()} again={() => setRound(round() + 1)} />)}
-            </Show>
-          )}
+        {/* One keyed Show, and its child takes the key: a child function with no argument is not called by Show. It is
+            handed to the page as a live expression, which builds the drill again and again and throws away each pick. */}
+        <Show when={kind() && kind() + ':' + round()} keyed>
+          {(key) => {
+            const k = key.split(':')[0];
+            const again = () => setRound(round() + 1);
+            const r = rng(newSeed());   // a fresh shuffle for every round
+            return (k === 'quick' ? <Quick rand={r} again={again} />
+              : k === 'slip' ? <Slip rand={r} again={again} />
+                : k === 'fix' ? <Fix rand={r} again={again} />
+                  : <Side rand={r} again={again} />);
+          }}
         </Show>
       </div>
     </Shell>

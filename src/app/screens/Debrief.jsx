@@ -84,7 +84,7 @@ function RunDebrief(props) {
       when={d()}
       fallback={(
         <Shell top={<TopBar title={copy.debrief.none} back={{ label: copy.debrief.back, href: paths.home }} right={<ThemeToggle />} />} dock={<Button onClick={() => go(paths.home)}>{copy.debrief.noneGo}</Button>}>
-          <div class="page"><p>{copy.debrief.none}</p></div>
+          <div class="page"><p>{copy.debrief.noneText}</p></div>
         </Shell>
       )}
     >

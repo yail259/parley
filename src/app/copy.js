@@ -210,7 +210,7 @@ export const copy = {
     skillsTitle: 'Your skills',
     skillsLead: 'Each skill grows with every Best first pick. Practice counts double and Pressure triple.',
     skillMoves: (n) => (n === 1 ? '1 move played' : n + ' moves played'),
-    skillNext: (n) => n + ' points to the next level',
+    skillNext: (n) => n + (n === 1 ? ' point' : ' points') + ' to the next level',
     skillTop: 'Top level',
     played: (n, best) => (n ? 'Played ' + n + (n === 1 ? ' time' : ' times') + (best ? ' · best ' + best : '') : 'Not played yet'),
     kinds: {
@@ -312,6 +312,7 @@ export const copy = {
     topicDone: 'Back to home',
     again: 'Play it again',
     none: 'No finished lesson yet.',
+    noneText: 'Finish a lesson and its debrief shows up here.',
     noneGo: 'Go to the lessons',
   },
   moves: {
@@ -343,7 +344,7 @@ export const copy = {
   broken: {
     title: 'Something went wrong',
     lead: 'Something in your saved data could not be read.',
-    text: 'Go home and carry on. If this page keeps coming back, reset the saved data: that clears your run, streak, skills, history and worksheet on this device.',
+    text: 'Go home and carry on. If this page keeps coming back, reset the saved data: that clears your run, streak, skills, history, worksheet and your own scenarios on this device.',
     home: 'Go home',
     reset: 'Reset saved data',
   },
