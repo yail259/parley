@@ -361,6 +361,9 @@ export function coach(lesson, run) {
     said: run.picks[k].said || null, ai: run.picks[k].ai || null,
     wins: move.wins, won: (run.picks[k].ai ? run.picks[k].ai.grade : o.grade) === 'best' ? (secondTry ? 'second' : 'first') : null,
     fx: fxList(lesson, o),
+    // Every reply in screen order, for the cards that stay in the conversation. While the move can still be taken back,
+    // only the replies already tried show their grade.
+    cards: order(lesson, run, i).map((x) => { const p = optOf(lesson, i, x); return { id: p.id, text: p.say, grade: p.grade, notHonest: notHonest(p), line: p.other || p.approach, picked: x === id, revealed: final || triedOf(run.picks[k]).includes(x) }; }),
     others: order(lesson, run, i).filter((x) => x !== id).map((x) => { const p = optOf(lesson, i, x); return { id: p.id, text: p.say, approach: { name: p.approach, kind: p.kind }, grade: p.grade, notHonest: notHonest(p), line: p.other }; }),
     last: isLast(lesson, run),
   };

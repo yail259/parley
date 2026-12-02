@@ -33,6 +33,30 @@
 }
 .winstate--won { background: var(--v-fill); color: var(--surface); }
 
+/* ---------- the coach sheet: the grade, the move, one note ---------- */
+.coach__head:has(.coach__name.vh) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); height: auto; overflow: visible; }
+.coach__head .coach__tag { grid-area: auto; }
+.coach__head .fxlist { margin: 0; }
+.coach__move--lead { font-size: var(--fs-body); }
+.coach__move--lead b { font-size: var(--fs-h2); line-height: var(--lh-tight); }
+
+/* ---------- the reply cards after you pick: they stay where you read them, and take their grades there ---------- */
+.graded { display: grid; gap: var(--gap-choice); margin: calc(var(--gap-block) - var(--gap-msg)) 0 0; padding: 0; list-style: none; min-width: 0; }
+.choice--graded { cursor: default; user-select: text; padding-bottom: var(--none); }
+.choice--graded .choice__card,
+.choice--graded:hover .choice__card,
+.choice--graded:active .choice__card { align-items: start; border-color: var(--control-line); background: var(--surface); box-shadow: none; transform: none; }
+.choice--graded .choice__body { display: grid; gap: var(--s-1); min-width: 0; }
+.choice--graded[class*="v-"] .choice__card { border-color: var(--v-fill); }
+.choice--graded[class*="v-"] .choice__key { background: var(--v-tint); color: var(--v); }
+.choice--graded.is-picked .choice__card { background: var(--v-tint); box-shadow: 0 0 0 var(--hair) var(--v-fill); }
+.choice--graded.is-picked .choice__key { background: var(--v-fill); color: var(--surface); }
+.choice--graded.is-veiled .choice__card { border-style: dashed; color: var(--ink-2); }
+.choice__why { display: flex; flex-wrap: wrap; align-items: center; gap: var(--none) var(--s-2); min-width: 0; font-size: var(--fs-small); line-height: var(--lh-tight); color: var(--ink-2); }
+.choice__why .grade { flex: none; }
+.choice__reason { min-width: 0; overflow-wrap: anywhere; }
+.is-picked .choice__reason { font-weight: var(--w-heavy); color: var(--ink); }
+
 /* ---------- a reply already tried: the tag takes the colour of its grade (Fine is not Costly) ---------- */
 .choice--tried.choice--toned .choice__card, .choice--tried.choice--toned:hover .choice__card { border-color: var(--v-fill); }
 .choice--tried.choice--toned .choice__key { background: var(--v-tint); color: var(--v); }

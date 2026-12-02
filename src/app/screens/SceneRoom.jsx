@@ -141,6 +141,9 @@ export default function SceneRoom(props) {
   const [liveErr, setLiveErr] = createSignal('', { ownedWrite: true });
   const [coachLeft, setCoachLeft] = createSignal(null, { ownedWrite: true });
   const settledNow = () => vw().settled;
+  // Learn: the reply cards stay where you read them and take their grades there. The sheet then holds one note.
+  const cards = createMemo(() => (c().cards || []).map((o, i) => ({ ...o, key: KEYS[i] })));
+  const inPlace = () => !!coach() && !c().quiet && !c().timedOut && cards().length > 0;
 
   const [fresh, setFresh] = createSignal(false, { ownedWrite: true });   // the coach sheet was reached by playing, so it may rise
   const [say, setSay] = createSignal('', { ownedWrite: true });
@@ -173,12 +176,15 @@ export default function SceneRoom(props) {
     let target = 0;
     if (phase() === 'coach') {
       // Her reply starts at the top of what is still visible above the sheet. If your line fits above it, that shows too.
-      const you = scroller.querySelector('.turn--last .msg--you');
+      const graded = scroller.querySelector('.turn--last .graded');
+      const you = graded || scroller.querySelector('.turn--last .msg--you');
       const reply = scroller.querySelector('.turn--last .msg--reply');
       if (!you) return { to: 0, need: 0 };
       const youTop = offsetIn(you);
       const replyTop = reply ? offsetIn(reply) : youTop;
-      if (end - youTop + GAP <= visible || !reply) target = youTop - GAP;
+      // The graded cards rest with her reply at the bottom edge, so as many cards as fit stay in view above it.
+      if (graded && reply && end - youTop + GAP > visible && end - replyTop + GAP <= visible) target = end - visible + GAP;
+      else if (end - youTop + GAP <= visible || !reply) target = youTop - GAP;
       else if (end - replyTop + GAP <= visible) target = replyTop - GAP;
       else target = end - visible + GAP;
     } else {
@@ -428,7 +434,7 @@ export default function SceneRoom(props) {
     </div>
   );
 
-  const wonLabel = () => (c().won === 'first' ? copy.scene.won : c().won === 'second' ? copy.scene.wonSecond : copy.scene.notWon);
+
 
   const quietSheet = (
     <section class={['coach', 'v-neutral', { 'is-rising': fresh() }]} role="region" aria-label={copy.room.coach} ref={sheet} data-final="yes">
@@ -450,26 +456,22 @@ export default function SceneRoom(props) {
   const sheetNode = (
     <Show when={coach() && !c().quiet} fallback={<Show when={coach()}>{quietSheet}</Show>}>
       <section class={['coach', 'v-' + tone(), { 'is-rising': fresh() }]} role="region" aria-label={copy.room.coach} ref={sheet} data-grade={c().grade} data-final={full() ? 'yes' : 'no'}>
-        <div class={['coach__in', { 'coach__in--two': full() }]}>
+        <div class="coach__in">
           <div class="coach__main">
             <div class="coach__head">
               <Coach size={32} mood={c().grade} />
-              <p class="coach__name">{copy.coach.name}</p>
-              <Show when={c().secondTry}><p class="coach__tag">{copy.room.secondTry}</p></Show>
+              <p class="coach__name vh">{copy.coach.name}</p>
               <p class="coach__chips">
                 <Grade grade={shownGrade()} chip pop={fresh()} />
                 <Show when={c().notHonest && !c().ai}><Grade flag chip /></Show>
+                <Show when={c().secondTry}><span class="coach__tag">{copy.room.secondTry}</span></Show>
               </p>
+              <Show when={c().fx && c().fx.length}>
+                <ul class="fxlist"><For each={c().fx}>{(f) => <li class={['fx', f.delta > 0 ? 'is-up' : 'is-down']}>{fxText(f)}</li>}</For></ul>
+              </Show>
             </div>
-            <Show when={full()}>
-              <p class="coach__wins">
-                <span class="coach__movelabel">{copy.scene.wins}<span class="vh">:</span></span>{' '}
-                <span class="coach__winstext">{c().wins}</span>{' '}
-                <span class={['winstate', { 'winstate--won': !!c().won }]}>{wonLabel()}</span>
-              </p>
-            </Show>
-            <h2 class="coach__move">
-              <span class="coach__movelabel">{c().ai ? copy.aicoach.closest : copy.room.yourMove}<span class="vh">:</span></span>{' '}
+            <h2 class="coach__move coach__move--lead">
+              <span class={c().ai ? 'coach__movelabel' : 'vh'}>{c().ai ? copy.aicoach.closest : copy.room.yourMove}<span class="vh">:</span></span>{' '}
               <b>{c().approach.name}</b>
             </h2>
             <Show when={c().ai} fallback={<p class="coach__note">{c().note}</p>}>
@@ -477,31 +479,8 @@ export default function SceneRoom(props) {
               <Show when={c().ai.better}><p class="coach__better"><b>{copy.aicoach.better}:</b> "{c().ai.better}"</p></Show>
               <Show when={coachLeft() !== null}><p class="coach__hold">{copy.aicoach.left(coachLeft())}</p></Show>
             </Show>
-            <Show when={c().fx && c().fx.length}>
-              <ul class="fxlist"><For each={c().fx}>{(f) => <li class={['fx', f.delta > 0 ? 'is-up' : 'is-down']}>{fxText(f)}</li>}</For></ul>
-            </Show>
             <Show when={!full()}><p class="coach__hold">{copy.scene.hold}</p></Show>
           </div>
-          <Show when={full()}>
-            <div class="coach__rest">
-              <p class="label coach__label">{copy.room.others}</p>
-              <ul class="compare">
-                <For each={c().others}>
-                  {(o) => (
-                    <li class={['compare__row', 'v-' + toneOf(o.grade, o.notHonest)]}>
-                      <p class="compare__head">
-                        <Grade grade={o.grade} size="sm" />
-                        <Show when={o.notHonest}><Grade flag size="sm" /></Show>
-                        <b class="compare__name">{o.approach.name}</b>
-                      </p>
-                      <p class="compare__line">{o.line}</p>
-                      <p class="compare__quote">{'"' + o.text + '"'}</p>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </div>
-          </Show>
         </div>
       </section>
     </Show>
@@ -531,19 +510,47 @@ export default function SceneRoom(props) {
                 <Show when={t.scene}><p class="scene__aside">{t.scene}</p></Show>
                 <Show when={t.grey}><p class="scene__aside">{t.grey}</p></Show>
                 <Show when={t.text}><Line lesson={lesson()} speaker={t.speaker} text={t.text} /></Show>
-                <article class="msg msg--you">
-                  <p class="msg__who msg__who--you">
-                    <Show when={!quiet()}><Grade grade={t.you.grade} size="sm" /></Show>
-                    <Show when={t.secondTry}><span class="msg__retry">{copy.room.secondTry}</span></Show>
-                    <span class="msg__you">{copy.room.you}</span>
-                  </p>
-                  <div class="bubble">
-                    <p>
-                      <span class="vh">{copy.room.youSaid}</span>
-                      {t.you.text}
+                <Show when={!(lastRow() === t && inPlace()) || t.you.own}>
+                  <article class="msg msg--you">
+                    <p class="msg__who msg__who--you">
+                      <Show when={!quiet()}><Grade grade={t.you.grade} size="sm" /></Show>
+                      <Show when={t.secondTry}><span class="msg__retry">{copy.room.secondTry}</span></Show>
+                      <span class="msg__you">{copy.room.you}</span>
                     </p>
-                  </div>
-                </article>
+                    <div class="bubble">
+                      <p>
+                        <span class="vh">{copy.room.youSaid}</span>
+                        {t.you.text}
+                      </p>
+                    </div>
+                  </article>
+                </Show>
+                <Show when={lastRow() === t && inPlace()}>
+                  <ul class="graded" aria-label={copy.scene.replies}>
+                    <For each={cards()}>
+                      {(o) => (
+                        <li class={['choice', 'choice--graded', { 'is-picked': o.picked, 'is-veiled': !o.revealed }, o.revealed ? 'v-' + toneOf(o.grade, o.notHonest) : '']}>
+                          <span class="choice__card">
+                            <span class="choice__key" aria-hidden="true">{o.key}</span>
+                            <span class="choice__body">
+                              <span class="choice__text">
+                                <Show when={o.picked}><span class="vh">{t.you.own ? copy.aicoach.closest + ': ' : copy.room.youSaid}</span></Show>
+                                {o.text}
+                              </span>
+                              <Show when={o.revealed}>
+                                <span class="choice__why">
+                                  <Grade grade={o.grade} size="sm" />
+                                  <Show when={o.notHonest}><Grade flag size="sm" /></Show>
+                                  <span class="choice__reason">{o.picked ? (t.you.own ? copy.aicoach.closest : copy.scene.yourPick) : o.line}</span>
+                                </span>
+                              </Show>
+                            </span>
+                          </span>
+                        </li>
+                      )}
+                    </For>
+                  </ul>
+                </Show>
                 <Line lesson={lesson()} speaker={t.speaker} text={t.reply} reply />
               </div>
             )}

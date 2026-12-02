@@ -161,6 +161,8 @@ export const copy = {
     hold: 'Your first pick counts. Try again to find Best, or keep it.',
     sayHint: 'Say your reply out loud, then tap to see four ways it could go.',
     hintRetry: 'Your first pick is the one that counts.',
+    replies: 'The four replies, graded',
+    yourPick: 'Your pick',
     wins: 'Wins',
     won: 'Won',
     wonSecond: 'Won on your second try',
