@@ -199,8 +199,11 @@ export default function SceneRoom(props) {
       const over = lastChoice ? offsetIn(lastChoice) + lastChoice.offsetHeight + 2 - (target + visible) : 0;
       if (over > 0 && over <= 24) target += over;
     }
+    // Never further than the end of the conversation: what was said before stays in view above, and no blank space
+    // opens under the last line.
+    target = Math.min(target, end + GAP - visible);
     target = Math.max(0, Math.round(target));
-    const need = Math.max(0, Math.ceil(target + scroller.clientHeight - scroller.scrollHeight));
+    const need =Math.max(0, Math.ceil(target + scroller.clientHeight - scroller.scrollHeight));
     return { to: target, need };
   }
 

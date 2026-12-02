@@ -249,6 +249,8 @@ export default function Room(props) {
       const over = lastChoice ? offsetIn(lastChoice) + lastChoice.offsetHeight + 2 - (target + visible) : 0;
       if (over > 0 && over <= 24) target += over;
     }
+    // Never further than the end of the conversation: no blank space opens under the last line.
+    target = Math.min(target, end + GAP - visible);
     target = Math.max(0, Math.round(target));
     // The scroller must be tall enough to rest there, or the browser stops short and slices a row.
     const need = Math.max(0, Math.ceil(target + scroller.clientHeight - scroller.scrollHeight));
