@@ -12,13 +12,13 @@
 // Vars:     ALLOWED_ORIGINS     sites the app runs on, comma separated ("*" allows any)
 //           DAILY_LIMIT         grades per friend per day (default 40)
 //           GLOBAL_DAILY_LIMIT  grades for everyone together per day (default 200)
-//           MODEL               the Claude model (default claude-opus-5-5)
+//           MODEL               the Claude model (default claude-haiku-5-5, the cheapest)
 // KV:       USAGE               counts per friend per day (keys expire after two days)
 import Anthropic from '@anthropic-ai/sdk';
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 
-export const DEFAULT_MODEL = 'claude-opus-5-5';
+export const DEFAULT_MODEL = 'claude-haiku-5-5';
 const LIMITS = { said: 400, line: 400, option: 400, brief: 1600, title: 120, options: 4, body: 16000 };
 
 // ---------- the request ----------
@@ -76,16 +76,15 @@ export function schemaFor(move) {
   });
 }
 
-// One call to Claude. On a policy decline the API re-runs the request on a fallback model (fallbacks: "default").
+// One call to Claude, at low effort: a short grade, not an essay. Thinking counts toward max_tokens, so leave room.
+// Claude Haiku 5.5 has no server-side fallback: a declined line comes back as a refusal, and the player is told so.
 export async function callClaude(move, env) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 30_000 });
   const schema = schemaFor(move);
-  const response = await client.beta.messages.parse({
+  const response = await client.messages.parse({
     model: env.MODEL || DEFAULT_MODEL,
     max_tokens: 2000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low', format: betaZodOutputFormat(schema) },
+    output_config: { effort: 'low', format: zodOutputFormat(schema) },
     system: SYSTEM,
     messages: [{ role: 'user', content: promptFor(move) }],
   });

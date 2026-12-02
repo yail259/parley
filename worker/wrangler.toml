@@ -9,7 +9,7 @@ compatibility_flags = ["nodejs_compat"]
 ALLOWED_ORIGINS = "https://parley.yaoke.pro,http://localhost:5173"
 DAILY_LIMIT = "40"
 GLOBAL_DAILY_LIMIT = "200"
-MODEL = "claude-opus-5-5"
+MODEL = "claude-haiku-5-5"
 
 # Create it with: npx wrangler kv namespace create USAGE   (then paste the id it prints)
 [[kv_namespaces]]

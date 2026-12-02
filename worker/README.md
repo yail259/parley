@@ -2,9 +2,7 @@
 
 A Cloudflare Worker that grades a reply said in your own words. The app's **Live** level and the **Ask the coach** button in Fix the line use it. Only people with a friend code can use it, each code has a daily limit, and there is a daily limit for everyone together, so the bill stays small.
 
-Each grade is one call to Claude (`claude-opus-5-5` by default, at low effort, so short). The written options and their notes for that moment go with it, so Claude grades against the lesson's own answer key.
-
-If Claude declines to grade a line, the API retries on a fallback model by itself (`fallbacks: "default"`). Remove `fallbacks` and `betas` in `src/index.js` to turn that off.
+Each grade is one call to Claude Haiku 5.5 (`claude-haiku-5-5`, the cheapest model, at low effort), well under a tenth of a cent a grade. The written options and their notes for that moment go with it, so Claude grades against the lesson's own answer key. If Claude declines to grade a line, the player is told so and can show the options instead.
 
 ## Set it up
 
@@ -69,7 +67,7 @@ Change these in `wrangler.toml`, then deploy again:
 - `DAILY_LIMIT`: grades per friend per day (40).
 - `GLOBAL_DAILY_LIMIT`: grades for everyone together per day (200). This caps the most a day can cost.
 - `ALLOWED_ORIGINS`: the sites the app runs on. The browser refuses the coach anywhere else.
-- `MODEL`: the Claude model. `claude-haiku-5-5` costs far less per grade than the default; whether it grades near misses well enough is worth trying on a few lessons first.
+- `MODEL`: the Claude model (`claude-haiku-5-5`). If its grades of near misses feel too generous, `claude-sonnet-5-5` judges more finely at about twenty times the price.
 
 To stop someone, remove their pair from `FRIEND_CODES` with `npx wrangler secret put FRIEND_CODES`. To set a spend limit on the key itself, use the Anthropic Console.
 
