@@ -4,3 +4,4 @@ dist/
 content/*/scenes/
 content/design/
 .wrangler/
+.dev.vars

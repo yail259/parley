@@ -4,7 +4,36 @@ A Cloudflare Worker that grades a reply said in your own words. The app's **Live
 
 Each grade is one call to Claude Haiku 5.5 (`claude-haiku-5-5`, the cheapest model, at low effort), well under a tenth of a cent a grade. The written options and their notes for that moment go with it, so Claude grades against the lesson's own answer key. If Claude declines to grade a line, the player is told so and can show the options instead.
 
-## Set it up
+## Try it on your computer first
+
+No Cloudflare account needed for this, only an Anthropic API key. In one terminal:
+
+```bash
+cd worker && npm install
+```
+
+Make a file `worker/.dev.vars` (git ignores it) with your key and a code for yourself:
+
+```
+ANTHROPIC_API_KEY=sk-ant-...
+FRIEND_CODES=me=pick-any-code
+```
+
+Start the coach (it listens on http://localhost:8787):
+
+```bash
+npm run dev
+```
+
+In a second terminal, from the repository root, start the app pointed at it:
+
+```bash
+VITE_COACH_URL=http://localhost:8787 npm run dev
+```
+
+Open http://localhost:5173, go to Settings, paste `pick-any-code` under AI coach, then open any lesson and choose **Live**.
+
+## Set it up on Cloudflare
 
 You need a Cloudflare account and an Anthropic API key.
 

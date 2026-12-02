@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, readMove, promptFor, schemaFor, friends } from '../src/index.js';
+import { handle, readMove, promptFor, schemaFor, friends } from '../src/coach.js';
 
 function kv() { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, m }; }
 const env = (over = {}) => ({ FRIEND_CODES: 'sam=abc12345, jo=zz998877', ALLOWED_ORIGINS: 'https://parley.yaoke.pro', DAILY_LIMIT: '2', GLOBAL_DAILY_LIMIT: '3', USAGE: kv(), ...over });
