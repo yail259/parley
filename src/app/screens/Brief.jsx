@@ -12,6 +12,7 @@ import { paths } from '../routes.js';
 import { copy } from '../copy.js';
 import { currentUnit, knownUnit, sceneBrief, topicList, topicOfUnitId } from '../lessons.js';
 import { journeyLocked } from '../journey.js';
+import { COACH_URL, coachReady } from '../coach.js';
 import { nextUp, bossLocked, tierStatus, suggestedTier, endingsFound } from '../progress.js';
 import { topicInfo } from '../../scenes/topics.js';
 import { isSceneUnit } from '../../scenes/index.js';
@@ -59,13 +60,14 @@ export function MoreBlocks(props) {
 }
 
 const TIER_IDS = ['learn', 'practice', 'pressure'];
+const tierIds = (live) => (live ? [...TIER_IDS, 'live'] : TIER_IDS);
 
 // The three levels of a lesson. A locked level says what opens it.
 export function TierPicker(props) {
   return (
     <fieldset class="tiers">
       <legend class="label tiers__legend">{copy.tiers.label}</legend>
-      <For each={TIER_IDS}>
+      <For each={tierIds(props.live)}>
         {(t) => (
           <label class={['tier', { 'is-locked': !props.tiers[t].open, 'is-cleared': props.tiers[t].cleared }]} data-tier={t}>
             <input type="radio" name="tier" value={t} disabled={!props.tiers[t].open} checked={props.value === t} onChange={() => props.onPick(t)} />
@@ -74,7 +76,7 @@ export function TierPicker(props) {
                 <span class="tier__name">{copy.tiers.names[t]}</span>
                 <Show when={props.tiers[t].cleared}><span class="tier__cleared">{copy.tiers.cleared}</span></Show>
               </span>
-              <span class="tier__blurb">{props.tiers[t].open ? copy.tiers.blurbs[t] + ' ' + copy.tiers.goal[t] : copy.tiers.locked[t]}</span>
+              <span class="tier__blurb">{props.tiers[t].open ? copy.tiers.blurbs[t] + ' ' + copy.tiers.goal[t] : t === 'live' ? copy.aicoach.liveLocked : copy.tiers.locked[t]}</span>
             </span>
           </label>
         )}
@@ -133,7 +135,7 @@ export default function Brief(props) {
   const scene = () => isSceneUnit(unitId());
   const locked = createMemo(() => { const t = topicList().find((x) => x.id === topicId()); const l = t && t.lessons.find((x) => x.id === unitId()); return !!t && !!l && bossLocked(st(), t, l); });
   const pathLocked = createMemo(() => !locked() && journeyLocked(st(), unitId()));
-  const tiers = createMemo(() => tierStatus(st(), unitId()));
+  const tiers = createMemo(() => ({ ...tierStatus(st(), unitId()), live: { open: coachReady(st().settings), cleared: false } }));
   const [chosen, setChosen] = createSignal(null);
   const tier = () => { const c = chosen(); return c && tiers()[c].open ? c : suggestedTier(st(), unitId()); };
 
@@ -164,7 +166,7 @@ export default function Brief(props) {
           <Show when={locked()}><p class="note bosslock">{copy.boss.locked}</p></Show>
           <Show when={pathLocked()}><p class="note bosslock">{copy.journey.locked}</p></Show>
           <Show when={scene() && !mine()}>
-            <TierPicker tiers={tiers()} value={tier()} onPick={setChosen} />
+            <TierPicker tiers={tiers()} value={tier()} onPick={setChosen} live={!!COACH_URL} />
           </Show>
           <Show when={scene() && data().endings && data().endings.length}>
             <Endings all={data().endings} found={endingsFound(st(), unitId())} />

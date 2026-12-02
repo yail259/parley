@@ -113,7 +113,7 @@ export function fixCases(lessons, state, rand, n = 3) {
     const b = best(move);
     const lead = opening(lesson, i, null, -1);
     return {
-      key: reviewKey(unitOf(lesson), moveId(lesson, i)), title: lesson.title, speaker: lead.speaker, scene: move.scene || null, them: cap(lead.text),
+      key: reviewKey(unitOf(lesson), moveId(lesson, i)), lesson, i, title: lesson.title, speaker: lead.speaker, scene: move.scene || null, them: cap(lead.text),
       costly: o.say, costlyNote: o.note, costlyName: o.approach, reply: o.reply,
       better: b.say, betterNote: b.note, betterName: b.approach,
     };

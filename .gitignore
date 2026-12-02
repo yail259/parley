@@ -3,3 +3,4 @@ dist/
 # written by npm run scenes and npm run design
 content/*/scenes/
 content/design/
+.wrangler/

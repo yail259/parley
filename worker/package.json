@@ -1,0 +1,19 @@
+{
+  "name": "parley-coach",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The AI coach for Parley, for friends only: grades a reply you said in your own words.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.10.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "wrangler": "4.164.0"
+  }
+}

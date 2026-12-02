@@ -18,6 +18,8 @@
 //   learn     the coach speaks after every move, and a pick that is not Best can be tried again
 //   practice  no take-backs and no coach until the end: the scene follows your first pick
 //   pressure  as practice, against the clock (the screen keeps the time and calls timeout() when it runs out)
+//   live      you say your own line; the AI coach (a server, for friends only) says which option it is closest to and
+//             grades it. sayOwn() records your words and the coach's verdict; the scene follows the closest option.
 //
 //   start(lesson, seed, { unit, tier }) -> run       the first move, at the "say it out loud" step
 //   view(lesson, run)                                what is on screen now
@@ -36,7 +38,8 @@
 //   path   the index of every move reached, in order. picks[k] is the pick at path[k]. at is always the last of path.
 export const SCENE_VERSION = 2;
 export const STEPS = ['say', 'pick', 'hold', 'final', 'done'];
-export const TIERS = ['learn', 'practice', 'pressure'];
+export const TIERS = ['learn', 'practice', 'pressure', 'live'];
+export const SAID_MAX = 400;
 export const SAY_PROMPT = 'What would you say?';
 export const SAY_ALOUD = 'Say it out loud.';
 export const PICK_PROMPT = 'Pick the one closest to what you said.';
@@ -201,6 +204,22 @@ export function choose(lesson, run, optionId) {
 }
 
 // The option you are taken to have said when the clock runs out: one marked freeze, else the weakest, first in the file.
+// Live: your own words, and the coach's verdict on them. The scene follows the option the coach found closest.
+export function sayOwn(lesson, run, optionId, said, ai) {
+  if (tierOf(run) !== 'live') fail('Only a live run takes your own words.');
+  if (run.step !== 'say' && run.step !== 'pick') fail('Nothing can be said now.');
+  if (!optOf(lesson, run.at, optionId)) fail('That option is not in this move: ' + optionId);
+  const out = copyOf(run);
+  const verdict = {
+    grade: ['best', 'fine', 'costly'].includes(ai && ai.grade) ? ai.grade : optOf(lesson, run.at, optionId).grade,
+    feedback: String((ai && ai.feedback) || '').slice(0, 600),
+    better: String((ai && ai.better) || '').slice(0, 300),
+  };
+  out.picks[here(run)] = { first: optionId, final: optionId, said: String(said || '').trim().slice(0, SAID_MAX), ai: verdict };
+  out.step = 'final';
+  return out;
+}
+
 export function frozenOption(move) {
   const rank = { costly: 0, fine: 1, best: 2 };
   return move.options.find((o) => o.freeze) || move.options.slice().sort((a, b) => rank[a.grade] - rank[b.grade])[0];
@@ -315,7 +334,7 @@ export function rows(lesson, run) {
     const open = openingAt(lesson, run, k);
     out.push({
       n: k + 1, scene: open.scene, grey: open.grey, speaker: open.speaker, text: open.text,
-      you: { id, text: o.say, grade: o.grade, notHonest: notHonest(o) },
+      you: run.picks[k].said ? { id, text: run.picks[k].said, grade: run.picks[k].ai.grade, notHonest: false, own: true } : { id, text: o.say, grade: o.grade, notHonest: notHonest(o) },
       secondTry: !!run.picks[k].final && run.picks[k].final !== run.picks[k].first,
       timedOut: !!run.picks[k].timedOut,
       reply: o.reply,
@@ -338,8 +357,9 @@ export function coach(lesson, run) {
   const final = run.step !== 'hold';
   return {
     n: k + 1, grade: o.grade, notHonest: notHonest(o), approach: { name: o.approach, kind: o.kind }, note: o.note,
-    canRetry: !final, secondTry, final, quiet: tierOf(run) !== 'learn', timedOut: !!run.picks[k].timedOut,
-    wins: move.wins, won: o.grade === 'best' ? (secondTry ? 'second' : 'first') : null,
+    canRetry: !final, secondTry, final, quiet: tierOf(run) === 'practice' || tierOf(run) === 'pressure', timedOut: !!run.picks[k].timedOut,
+    said: run.picks[k].said || null, ai: run.picks[k].ai || null,
+    wins: move.wins, won: (run.picks[k].ai ? run.picks[k].ai.grade : o.grade) === 'best' ? (secondTry ? 'second' : 'first') : null,
     fx: fxList(lesson, o),
     others: order(lesson, run, i).filter((x) => x !== id).map((x) => { const p = optOf(lesson, i, x); return { id: p.id, text: p.say, approach: { name: p.approach, kind: p.kind }, grade: p.grade, notHonest: notHonest(p), line: p.other }; }),
     last: isLast(lesson, run),
@@ -352,7 +372,7 @@ export function firstPicks(lesson, run) {
     const i = run.path[k];
     const o = optOf(lesson, i, p.first);
     const b = bestOf(lesson.moves[i]);
-    return { n: k + 1, move: moveId(lesson, i), id: o.id, grade: o.grade, notHonest: notHonest(o), approach: o.approach, kind: o.kind, bestApproach: b ? b.approach : null, timedOut: !!p.timedOut };
+    return { n: k + 1, move: moveId(lesson, i), id: o.id, grade: p.ai ? p.ai.grade : o.grade, notHonest: notHonest(o), approach: o.approach, kind: o.kind, bestApproach: b ? b.approach : null, timedOut: !!p.timedOut };
   });
 }
 
@@ -375,9 +395,11 @@ export function debrief(lesson, run) {
     if (!p) return { n: idx + 1, state: 'lost', grade: 'costly', notHonest: false, text: bare(move.tick), cross: 'not reached', unreached: true };
     const first = optOf(lesson, i, p.first);
     const final = optOf(lesson, i, p.final || p.first);
-    const state = first.grade === 'best' ? 'won' : final.grade === 'best' ? 'second' : 'lost';
+    // Live: the coach's grade of your own words counts, not the grade of the option it was closest to.
+    const g1 = p.ai ? p.ai.grade : first.grade;
+    const state = g1 === 'best' ? 'won' : final.grade === 'best' && !p.ai ? 'second' : 'lost';
     return {
-      n: idx + 1, state, grade: first.grade, notHonest: notHonest(first), timedOut: !!p.timedOut,
+      n: idx + 1, state, grade: g1, notHonest: notHonest(first), timedOut: !!p.timedOut,
       text: state === 'lost' ? bare(move.tick) : move.tick,
       cross: state === 'lost' ? (p.timedOut ? 'you froze' : first.cross || '') : '',
     };
@@ -468,6 +490,10 @@ export function check(lesson, run) {
     if (!p || typeof p !== 'object') fail('bad pick');
     const first = optOf(lesson, i, p.first);
     if (!first) fail('unknown option');
+    if (p.said !== undefined || p.ai !== undefined) {
+      if (run.tier !== 'live' || typeof p.said !== 'string' || !p.said || p.said.length > SAID_MAX) fail('bad words');
+      if (!p.ai || typeof p.ai !== 'object' || !['best', 'fine', 'costly'].includes(p.ai.grade) || typeof p.ai.feedback !== 'string' || typeof p.ai.better !== 'string') fail('bad verdict');
+    }
     if (p.timedOut !== undefined && (p.timedOut !== true || run.tier !== 'pressure' || p.first !== frozenOption(lesson.moves[i]).id)) fail('bad timeout');
     if (p.tries !== undefined) {
       if (!learn || !Array.isArray(p.tries) || !p.tries.length) fail('bad tries');

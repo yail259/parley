@@ -294,7 +294,7 @@ test('migration from version 1: streak, week, goal, skill bars, worksheet and po
   // the old text is kept once, untouched, and the new shape is saved at once
   assert.equal(storage.getItem(BACKUP_KEY), raw);
   assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).v, 3);
-  assert.deepEqual(s.settings, { theme: 'dark', dailyGoal: 2, offer: false });
+  assert.deepEqual(s.settings, { theme: 'dark', dailyGoal: 2, offer: false, coachCode: '' });
   assert.equal(s.run, null); assert.deepEqual(s.runs, []); assert.deepEqual(s.lessons, {}); assert.deepEqual(s.capstone, { sittings: 0, finished: 0 });
   assert.deepEqual(s.worksheet, old.worksheet);
   assert.deepEqual(s.pocket, old.pocket);
@@ -335,7 +335,7 @@ test('migration from version 1: streak, week, goal, skill bars, worksheet and po
 test('migration tolerates a damaged version 1 save: what is valid is kept, the rest gets its empty value', () => {
   const odd = migrate({ v: 1, settings: { theme: 'neon', dailyGoal: 9 }, worksheet: { fields: { a: 'kept', b: 7, c: '' }, at: 5 }, pocket: ['x', 3, ''], bestStreak: -2,
     sessions: [null, { day: 1 }, { id: 's', runId: 'r', chapter: 'm1', day: '2026-11-28', moves: [null, { p: 'P1', v: 'strong' }, { p: 'P1', v: 'nonsense' }, { v: 'strong' }] }], runs: [null, { reflection: 5 }, { reflection: 'a note' }] });
-  assert.deepEqual(odd.settings, { theme: 'device', dailyGoal: 1, offer: true });
+  assert.deepEqual(odd.settings, { theme: 'device', dailyGoal: 1, offer: true, coachCode: '' });
   assert.deepEqual(odd.worksheet, { fields: { a: 'kept' }, at: null });
   assert.deepEqual(odd.pocket, ['x']);
   assert.equal(odd.bestStreak, 0);

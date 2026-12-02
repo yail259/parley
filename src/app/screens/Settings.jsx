@@ -9,6 +9,7 @@ import { paths } from '../routes.js';
 import { setTheme, applyTheme } from '../theme.js';
 import { copy } from '../copy.js';
 import { text } from '../content/loopcopy.js';
+import { COACH_URL, checkCode } from '../coach.js';
 import '../css/loop.css';
 
 // A row of real radio buttons, drawn as one segmented control.
@@ -27,11 +28,29 @@ function Segmented(props) {
   );
 }
 
-// Settings (BUILD-SPEC 4.6): theme, daily goal, the outside offer switch, and reset behind a confirm.
+// Settings (BUILD-SPEC 4.6): theme, daily goal, the friends-only AI coach, and reset behind a confirm.
+// (The outside offer switch belonged to the old generated pay case, which home no longer opens. It is gone from here;
+// the saved setting is kept.)
 export default function Settings() {
   const s = () => store.state().settings;
   const [asking, setAsking] = createSignal(false);
   const t = text.settings;
+  const [code, setCode] = createSignal(store.peek().settings.coachCode || '');
+  const [status, setStatus] = createSignal('');
+  async function saveCode() {
+    const c = code().trim();
+    if (!c) return;
+    setStatus(copy.aicoach.checking);
+    const r = await checkCode(c);
+    if (r.error) { setStatus(r.error); return; }
+    store.update((d) => { d.settings.coachCode = c; });
+    setStatus(copy.aicoach.hello(r.name, r.left));
+  }
+  function removeCode() {
+    store.update((d) => { d.settings.coachCode = ''; });
+    setCode('');
+    setStatus('');
+  }
 
   function reset() {
     setAsking(false);
@@ -60,21 +79,19 @@ export default function Settings() {
               options={[{ value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }]}
             />
           </section>
-          <section class="card setrow">
-            <h2 class="card__title">{t.offer}</h2>
-            <label class="switch">
-              <input
-                type="checkbox"
-                checked={!s().offer}
-                onChange={(e) => { const off = e.currentTarget.checked; store.update((d) => { d.settings.offer = !off; }); }}
-              />
-              <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
-              <span class="switch__text">
-                <span class="switch__label">{copy.start.switchLabel}</span>
-                <span class="switch__hint">{copy.start.switchHint}</span>
-              </span>
-            </label>
-          </section>
+          <Show when={COACH_URL}>
+            <section class="card setrow coachset">
+              <h2 class="card__title">{copy.aicoach.settingsTitle}</h2>
+              <p class="small">{copy.aicoach.settingsText}</p>
+              <label class="label" for="coach-code">{copy.aicoach.codeLabel}</label>
+              <input id="coach-code" class="textin" type="text" autocomplete="off" spellcheck={false} value={code()} onInput={(e) => setCode(e.currentTarget.value)} />
+              <div class="selfrate">
+                <Button kind="quiet" onClick={saveCode}>{copy.aicoach.save}</Button>
+                <Show when={s().coachCode}><Button kind="plain" onClick={removeCode}>{copy.aicoach.remove}</Button></Show>
+              </div>
+              <Show when={status()}><p class="small" role="status">{status()}</p></Show>
+            </section>
+          </Show>
           <section class="card setrow">
             <h2 class="card__title">{t.reset}</h2>
             <p>{t.resetText}</p>

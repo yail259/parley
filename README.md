@@ -11,6 +11,8 @@ Lessons branch. What you say changes what the other person says next, moves mete
 
 Each topic ends with a harder final talk. The Practice page has four short drills built from the lessons (quick fire, spot the slip, fix the line, play the other side), a review queue that brings back moves you missed, and a level for each of seven skills.
 
+There is also an optional AI coach for friends: a Cloudflare Worker in `worker/` that grades replies said in your own words (the Live level). It needs a friend code and is off unless the site is built with `VITE_COACH_URL`. See `worker/README.md`.
+
 Parley is a free static site. There is no account, no server and no AI at runtime. Your progress stays in your browser.
 
 Built with Claude. The author is not a negotiation expert, and the people and numbers in the lessons are made up. Treat it as practice, not professional advice.

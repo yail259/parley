@@ -18,6 +18,7 @@ import { go, replace } from '../router.js';
 import { paths } from '../routes.js';
 import { announceLine } from '../voice.js';
 import { copy } from '../copy.js';
+import { gradeLine } from '../coach.js';
 
 // The room for a hand-written lesson (src/scenes). It is the room of the generated lessons with one more step: before
 // the options show, you say your own line out loud. The frame, the bubbles, the reply cards, the coach sheet and the way
@@ -131,7 +132,14 @@ export default function SceneRoom(props) {
   // A move that was not Best can be tried again until Best is found. Until it is kept (or taken back), the sheet says nothing about the other options.
   const full = () => c().final;
   const key = createMemo(() => (rs() ? rs().id + ':' + rs().at + ':' + rs().step + ':' + (vw().retrying ? 'again' : '') : ''));
-  const tone = () => (coach() && !c().quiet ? toneOf(c().grade, c().notHonest) : null);
+  // Live: the grade shown is the coach's grade of your own words.
+  const shownGrade = () => (c().ai ? c().ai.grade : c().grade);
+  const tone = () => (coach() && !c().quiet ? toneOf(shownGrade(), c().ai ? false : c().notHonest) : null);
+  const isLive = () => tier() === 'live';
+  const [draft, setDraft] = createSignal('', { ownedWrite: true });
+  const [sending, setSending] = createSignal(false, { ownedWrite: true });
+  const [liveErr, setLiveErr] = createSignal('', { ownedWrite: true });
+  const [coachLeft, setCoachLeft] = createSignal(null, { ownedWrite: true });
   const settledNow = () => vw().settled;
 
   const [fresh, setFresh] = createSignal(false, { ownedWrite: true });   // the coach sheet was reached by playing, so it may rise
@@ -273,6 +281,28 @@ export default function SceneRoom(props) {
     if (primary) primary.focus({ preventScroll: true, focusVisible: false });
   }
 
+  // Live: send your own words to the coach. The scene follows the option it finds closest.
+  async function sendOwn() {
+    const words = draft().trim();
+    const r = store.peek().run;
+    if (!words || sending() || !r || !r.scene || r.state.step !== 'say') return;
+    setSending(true);
+    setLiveErr('');
+    const res = await gradeLine(store.peek().settings.coachCode, lesson(), r.state, words);
+    setSending(false);
+    if (res.error) { setLiveErr(res.error); return; }
+    if (Number.isFinite(res.left)) setCoachLeft(res.left);
+    if (scroller) heldTop = scroller.scrollTop;
+    const events = store.sayOwn(res.closest, words, res);
+    if (!events) { heldTop = null; return; }
+    setDraft('');
+    setFresh(true);
+    setSay(copy.room.live(GRADE_LABEL[res.grade], ''));
+    const row = lesson() ? rowsOf(lesson(), store.peek().run.state).pop() : null;
+    if (row) announceLine({ lineId: row.n + ':' + row.you.id, speaker: row.speaker, text: row.reply, runId: store.peek().run.state.id });
+    if (primary) primary.focus({ preventScroll: true, focusVisible: false });
+  }
+
   function doNext() {
     setFresh(false);
     setSay('');
@@ -290,7 +320,10 @@ export default function SceneRoom(props) {
     const r = store.peek().run;
     if (!r || !r.scene) return;
     const s = r.state.step;
-    if (s === 'say') {
+    if (s === 'say' && r.state.tier === 'live') {
+      lockUntil = now + LOCK_MS;
+      sendOwn();
+    } else if (s === 'say') {
       lockUntil = now + LOCK_MS;
       if (scroller) heldTop = scroller.scrollTop;
       if (!store.showOptions()) heldTop = null;
@@ -330,6 +363,8 @@ export default function SceneRoom(props) {
 
   function onKey(e) {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+    // Typing your own line (live): keys belong to the text box.
+    if (e.target && e.target.closest && e.target.closest('textarea, input[type="text"]')) return;
     const r = store.peek().run;
     if (!r || !r.scene) return;
     const i = e.key.length === 1 ? KEYS.toLowerCase().indexOf(e.key.toLowerCase()) : -1;
@@ -422,8 +457,8 @@ export default function SceneRoom(props) {
               <p class="coach__name">{copy.coach.name}</p>
               <Show when={c().secondTry}><p class="coach__tag">{copy.room.secondTry}</p></Show>
               <p class="coach__chips">
-                <Grade grade={c().grade} chip pop={fresh()} />
-                <Show when={c().notHonest}><Grade flag chip /></Show>
+                <Grade grade={shownGrade()} chip pop={fresh()} />
+                <Show when={c().notHonest && !c().ai}><Grade flag chip /></Show>
               </p>
             </div>
             <Show when={full()}>
@@ -434,10 +469,14 @@ export default function SceneRoom(props) {
               </p>
             </Show>
             <h2 class="coach__move">
-              <span class="coach__movelabel">{copy.room.yourMove}<span class="vh">:</span></span>{' '}
+              <span class="coach__movelabel">{c().ai ? copy.aicoach.closest : copy.room.yourMove}<span class="vh">:</span></span>{' '}
               <b>{c().approach.name}</b>
             </h2>
-            <p class="coach__note">{c().note}</p>
+            <Show when={c().ai} fallback={<p class="coach__note">{c().note}</p>}>
+              <p class="coach__note">{c().ai.feedback}</p>
+              <Show when={c().ai.better}><p class="coach__better"><b>{copy.aicoach.better}:</b> "{c().ai.better}"</p></Show>
+              <Show when={coachLeft() !== null}><p class="coach__hold">{copy.aicoach.left(coachLeft())}</p></Show>
+            </Show>
             <Show when={c().fx && c().fx.length}>
               <ul class="fxlist"><For each={c().fx}>{(f) => <li class={['fx', f.delta > 0 ? 'is-up' : 'is-down']}>{fxText(f)}</li>}</For></ul>
             </Show>
@@ -471,12 +510,12 @@ export default function SceneRoom(props) {
   const holding = () => step() === 'hold';
   // The dock says only what the screen does not: that nothing is said until you confirm.
   const hint = () => (step() === 'pick' && selected() ? copy.room.hintSelected : '');
-  const mainLabel = () => (step() === 'say' ? copy.scene.showOptions : step() === 'pick' ? copy.room.confirm : holding() ? copy.room.keep : last() ? copy.room.finish : copy.room.next);
+  const mainLabel = () => (step() === 'say' && isLive() ? copy.aicoach.send : step() === 'say' ? copy.scene.showOptions : step() === 'pick' ? copy.room.confirm : holding() ? copy.room.keep : last() ? copy.room.finish : copy.room.next);
   const dock = (
     <>
       <p class="dock__hint">{hint()}</p>
       <Button kind="quiet" class={holding() ? 'dock__second' : 'dock__second is-off'} act="retry" onClick={doRetry}>{copy.room.retry}</Button>
-      <Button kind="primary" class="dock__main" btnRef={(el) => { primary = el; }} act="primary" disabled={!step() || (step() === 'pick' && !selected())} onClick={act}>
+      <Button kind="primary" class="dock__main" btnRef={(el) => { primary = el; }} act="primary" disabled={!step() || (step() === 'pick' && !selected()) || (step() === 'say' && isLive() && (!draft().trim() || sending()))} onClick={act}>
         {mainLabel()}
       </Button>
     </>
@@ -522,7 +561,7 @@ export default function SceneRoom(props) {
               <Show when={vw().grey}><p class="scene__aside">{vw().grey}</p></Show>
               <Show when={vw().text}><Line lesson={lesson()} speaker={vw().speaker} text={vw().text} /></Show>
               <Show
-                when={step() === 'pick'}
+                when={step() === 'pick' || isLive()}
                 fallback={(
                   <button type="button" class="choose sayfirst" onClick={act}>
                     <span class="sayfirst__mic" aria-hidden="true">
@@ -538,6 +577,18 @@ export default function SceneRoom(props) {
                   </button>
                 )}
               >
+                <Show when={isLive() && step() === 'say'}>
+                  <form class="choose ownline" autocomplete="off" onSubmit={(e) => { e.preventDefault(); sendOwn(); }}>
+                    <label class="choose__title" for="own-line">{SAY_PROMPT}</label>
+                    <textarea id="own-line" class="ownline__text" rows="3" maxlength="400" placeholder={copy.aicoach.placeholder} value={draft()} disabled={sending()}
+                      onInput={(e) => setDraft(e.currentTarget.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); sendOwn(); } }} />
+                    <Show when={sending()}><p class="small" role="status">{copy.aicoach.sending}</p></Show>
+                    <Show when={liveErr()}><p class="small ownline__err" role="alert">{liveErr()}</p></Show>
+                    <button type="button" class="link ownline__instead" onClick={() => { if (scroller) heldTop = scroller.scrollTop; if (!store.showOptions()) heldTop = null; }}>{copy.aicoach.instead}</button>
+                  </form>
+                </Show>
+                <Show when={step() === 'pick'}>
                 <form class="choose" autocomplete="off" onSubmit={(e) => e.preventDefault()}>
                   <h2 class="choose__title" id="choose-title">{PICK_PROMPT}</h2>
                   <fieldset class="choices" aria-labelledby="choose-title">
@@ -571,6 +622,7 @@ export default function SceneRoom(props) {
                     </For>
                   </fieldset>
                 </form>
+                </Show>
               </Show>
             </div>
           </Show>

@@ -233,3 +233,22 @@ test('the path: every lesson is on it once, each opens after the one before, and
   assert.deepEqual([rankOf(0).name, rankOf(3).name, rankOf(57).name], ['Newcomer', 'Asker', 'Master']);
   assert.equal(rankOf(5).next, 8);
 });
+
+test('live: your own words are kept, the coach\'s grade counts, and the scene follows the closest option', async () => {
+  let run = scene.start(OPENING, 9, { tier: 'live' });
+  assert.throws(() => scene.sayOwn(OPENING, scene.start(OPENING, 9), 'a', 'hi', { grade: 'best' }), /Only a live run/);
+  run = scene.sayOwn(OPENING, run, 'c', 'Where do you see my pay going?', { grade: 'costly', feedback: 'You handed her the pen.', better: 'Is that how you see it?' });
+  assert.equal(run.step, 'final');
+  assert.deepEqual(run.picks[0], { first: 'c', final: 'c', said: 'Where do you see my pay going?', ai: { grade: 'costly', feedback: 'You handed her the pen.', better: 'Is that how you see it?' } });
+  assert.equal(scene.rows(OPENING, run)[0].you.text, 'Where do you see my pay going?');
+  const c = scene.coach(OPENING, run);
+  assert.equal(c.ai.feedback, 'You handed her the pen.'); assert.equal(c.quiet, false); assert.equal(c.won, null);
+  assert.deepEqual(scene.resume(OPENING, clone(run)), run);
+  assert.equal(scene.resume(OPENING, { ...clone(run), tier: 'practice' }), null, 'words belong to live runs only');
+  run = scene.next(OPENING, run);
+  assert.equal(scene.moveId(OPENING, run.at), 'hernum', 'the closest option decides where the scene goes');
+  // Best words on a weaker option still count as Best.
+  let r2 = scene.sayOwn(OPENING, scene.start(OPENING, 9, { tier: 'live' }), 'd', 'Job changed, so one forty-five. Is that how you see it?', { grade: 'best', feedback: 'Good.', better: '' });
+  assert.equal(scene.firstPicks(OPENING, r2)[0].grade, 'best');
+  assert.equal(scene.coach(OPENING, r2).won, 'first');
+});

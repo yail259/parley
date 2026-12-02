@@ -44,7 +44,7 @@ const runCount = (c) => (c && typeof c === 'object' && count(c.total) > 0 ? { be
 
 export const defaults = () => ({
   v: STORE_VERSION,
-  settings: { theme: 'device', dailyGoal: 1, offer: true },
+  settings: { theme: 'device', dailyGoal: 1, offer: true, coachCode: '' },
   run: null,
   sessions: [],
   runs: [],
@@ -110,6 +110,8 @@ function settingsOf(old) {
     theme: ['device', 'light', 'dark'].includes(s.theme) ? s.theme : 'device',
     dailyGoal: [1, 2, 3].includes(s.dailyGoal) ? s.dailyGoal : 1,
     offer: s.offer !== false,
+    // The friends-only AI coach: your code, as you typed it.
+    coachCode: typeof s.coachCode === 'string' ? s.coachCode.trim().slice(0, 64) : '',
   };
 }
 function worksheetOf(old) {
@@ -466,6 +468,17 @@ export function createStore(storage, { seed = newSeed } = {}) {
     return 'debrief';
   }
 
+  // Live: your own words, graded by the AI coach. The scene follows the option it found closest.
+  function sayOwn(optionId, said, ai) {
+    refresh();
+    const r = current.run;
+    if (!r || !r.scene || r.state.tier !== 'live' || !['say', 'pick'].includes(r.state.step)) return null;
+    const lesson = sceneByUnit(r.state.unit);
+    const after = scene.sayOwn(lesson, r.state, optionId, said, ai);
+    update((d) => { d.run.state = after; d.run.selected = null; });
+    return [{ type: 'coach', ...scene.coach(lesson, after) }];
+  }
+
   // Pressure: the clock ran out on the move on screen.
   function timeout() {
     refresh();
@@ -588,7 +601,7 @@ export function createStore(storage, { seed = newSeed } = {}) {
     });
   }
 
-  return { state, peek, persistent, update, reset, startUnit, showOptions, select, confirm, retry, keep, next, timeout, continueCapstone, abandonRun, shelve, waiting, addPocket, takeOpening, recordDrill };
+  return { state, peek, persistent, update, reset, startUnit, showOptions, select, confirm, retry, keep, next, timeout, sayOwn, continueCapstone, abandonRun, shelve, waiting, addPocket, takeOpening, recordDrill };
 }
 
 let found;

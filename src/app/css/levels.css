@@ -238,3 +238,13 @@ a.minicard:hover { border-color: var(--primary-soft); }
 .home { display: grid; gap: var(--s-4); }
 .node__tags { display: flex; gap: var(--s-2); align-items: center; }
 .node__go { justify-self: start; height: var(--tag-h); padding: 0 var(--s-2); }
+
+/* ---------- the AI coach (friends only) ---------- */
+.textin { width: 100%; box-sizing: border-box; min-height: var(--tap); padding: 0 var(--s-3); font: inherit; color: var(--ink); background: var(--surface); border: var(--bw-card) solid var(--control-line); border-radius: var(--r-key); }
+.textin:focus-visible, .ownline__text:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-off); }
+.coachset { display: grid; gap: var(--s-2); }
+.ownline { display: grid; gap: var(--s-2); }
+.ownline__text { width: 100%; box-sizing: border-box; min-height: 5.5rem; padding: var(--s-3); font: inherit; font-size: var(--fs-choice); line-height: var(--lh-speech); color: var(--ink); background: var(--surface); border: var(--bw) solid var(--primary); border-radius: var(--r-card); resize: vertical; }
+.ownline__err { color: var(--mistake); }
+.ownline__instead { justify-self: start; background: none; border: 0; padding: 0; font: inherit; font-size: var(--fs-small); cursor: pointer; }
+.coach__better { font-size: var(--fs-small); color: var(--ink); }

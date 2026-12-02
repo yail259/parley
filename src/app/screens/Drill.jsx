@@ -10,6 +10,7 @@ import { paths } from '../routes.js';
 import { copy } from '../copy.js';
 import { dayOf } from '../habit.js';
 import { scenes } from '../../scenes/index.js';
+import { coachReady, gradeMove } from '../coach.js';
 import { KINDS, QUICK_SECONDS, fixCases, quickDeck, rng, sideQuestions, slipCase } from '../practice.js';
 
 const SLIP_ROUNDS = 3;
@@ -212,6 +213,16 @@ function Fix(props) {
   const [shown, setShown] = createSignal(false);
   const [draft, setDraft] = createSignal('');
   const [over, setOver] = createSignal(false);
+  const [verdict, setVerdict] = createSignal(null);
+  const [asking, setAsking] = createSignal(false);
+  const ai = () => coachReady(store.peek().settings);
+  async function askCoach() {
+    if (!draft().trim() || asking()) return;
+    setAsking(true);
+    const r = await gradeMove(store.peek().settings.coachCode, c().lesson, c().i, draft().trim());
+    setAsking(false);
+    setVerdict(r);
+  }
   const items = [];
   let right = 0;
   const c = () => cases[at()] || null;
@@ -220,6 +231,7 @@ function Fix(props) {
     if (r === 'right') right += 1;
     setShown(false);
     setDraft('');
+    setVerdict(null);
     if (at() + 1 >= cases.length) { setOver(true); store.recordDrill('fix', { score: right, items }); } else setAt(at() + 1);
   }
   return (
@@ -240,6 +252,18 @@ function Fix(props) {
               </article>
               <label class="label" for="fix-draft">{copy.practice.yourFix}</label>
               <textarea id="fix-draft" placeholder={copy.practice.fixPlaceholder} value={draft()} onInput={(e) => setDraft(e.currentTarget.value)} disabled={shown()} />
+              <Show when={ai() && !shown()}>
+                <div><Button kind="quiet" onClick={askCoach} disabled={!draft().trim() || asking()}>{asking() ? copy.aicoach.sending : copy.aicoach.ask}</Button></div>
+              </Show>
+              <Show when={verdict()}>
+                <div class="drill__why" role="status">
+                  <Show when={!verdict().error} fallback={<p>{verdict().error}</p>}>
+                    <b><Grade grade={verdict().grade} size="sm" /> {copy.aicoach.closest}: {(cs.lesson.moves[cs.i].options.find((o) => o.id === verdict().closest) || {}).approach}</b>
+                    <p>{verdict().feedback}</p>
+                    <Show when={verdict().better}><p><b>{copy.aicoach.better}:</b> "{verdict().better}"</p></Show>
+                  </Show>
+                </div>
+              </Show>
               <Show when={shown()} fallback={<div><Button onClick={() => setShown(true)}>{copy.practice.reveal}</Button></div>}>
                 <div class="drill__why">
                   <b>{copy.practice.why}: {cs.costlyName}</b>
