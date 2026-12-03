@@ -1,7 +1,7 @@
 // Lesson 8 (boss): The whole conversation. Hand-written as a branching scene, 1 December 2026.
 // Mixes every skill of the salary topic in one sitting: the opening (lesson 1), your number (2), the other offer (3),
 // their number (4), the package (5), "there's no budget" (6) and the letter (7).
-// Sources: as for lessons 1 to 7; Getting to Yes (separate the people from the problem; objective criteria; conditional disclosure);
+// Sources: as for lessons 1 to 7; Getting to Yes (separate the people from the problem; objective criteria; keep the figure of an alternative that is lower than they think);
 // Getting Past No (via summary); METHOD.md stages 1 to 6 and the honesty rule.
 //
 // Tom stalls, pushes back twice (the number, then the freeze), and changes his story once (no money, then no figure).
@@ -157,12 +157,13 @@ export default {
       },
       maya: 'This other offer. What is it, and when do they need an answer?',
       options: [
-        { id: 'a', kind: 'skill', approach: 'answer straight', grade: 'best', honest: true,
+        { id: 'a', kind: 'skill', approach: 'answer straight', grade: 'fine', honest: true,
           say: "One thirty-eight, until Friday at five. I'd rather stay, on the terms I've asked for.",
           reply: 'Lower than what you want here. So you mean it about staying. Okay.',
-          note: 'The real number and the real date, with your wish to stay beside it. Because it is lower than your ask, it reads as honest.',
-          other: 'The true figure and date, with your ask beside it.',
-          fx: { trust: 1 }, set: ['offer-true'], to: 'freeze' },
+          note: 'True, and he believes you want to stay. But he thought the offer was near your ask. Now he knows it is ten thousand lower.',
+          other: 'True, but shows Tom what he has to beat.',
+          cross: 'Tom knows what he has to beat',
+          fx: { trust: 1 }, set: ['figure-out'], to: 'freeze' },
         { id: 'b', kind: 'instinct', approach: 'fudge the number', grade: 'costly', honest: false,
           say: "Around one forty-five, until Friday. So you can see I'm not asking for much.",
           reply: "One forty-five. Then send me the letter, and I'll see what I can do.",
@@ -177,13 +178,12 @@ export default {
           other: 'True, but trades your ask for theirs.',
           cross: 'your ask became: beat one thirty-eight',
           set: ['cheap'], to: 'freeze' },
-        { id: 'd', kind: 'skill', approach: 'decline without lying', grade: 'fine', honest: true,
-          say: "I'd rather keep the figure to myself. It's real, in writing, and it ends Friday at five.",
+        { id: 'd', kind: 'skill', approach: 'decline without lying', grade: 'best', honest: true,
+          say: "I'd rather keep the figure to myself. It's real, in writing, and it ends Friday at five. I'd rather stay.",
           reply: "Your call. I'll assume it's somewhere near what you're asking, then.",
-          note: 'Nothing false, and the date is out. But Tom fills the gap himself, and he fills it with your own ask.',
-          other: 'Honest, but Tom fills in the figure himself.',
-          cross: 'Tom guessed the figure',
-          set: ['vague'], to: 'freeze' },
+          note: 'Nothing false, and the date is out. Tom fills the gap with your own ask. The true figure is lower, so it stays yours.',
+          other: 'Honest, and Tom guesses near your ask.',
+          fx: { trust: 1 }, to: 'freeze' },
       ],
     },
     {
@@ -397,7 +397,7 @@ export default {
     { id: 'walked', tone: 'bad', when: { has: ['walked'] },
       title: 'The meeting ends without a yes',
       text: 'The talk stops before anything is agreed. Halden still ends on Friday at five, and the only offer you can sign by then is theirs, at one thirty-eight.' },
-    { id: 'whole', tone: 'great', when: { has: ['agreed', 'anchored', 'title-open', 'dated', 'fixed-letter'], lacks: ['offer-out', 'anchored-low', 'floor-out', 'cheap', 'bluffed', 'vague'], min: { trust: 3 } },
+    { id: 'whole', tone: 'great', when: { has: ['agreed', 'anchored', 'title-open', 'dated', 'fixed-letter'], lacks: ['offer-out', 'anchored-low', 'floor-out', 'cheap', 'bluffed', 'figure-out'], min: { trust: 3 } },
       title: 'Lead now, one forty-eight dated, nothing to take back',
       text: 'Tom stalled twice and changed his story once. You held one case through all of it, and the letter says Lead now and one forty-eight from July. Halden stayed open until it did.' },
     { id: 'dated', tone: 'good', when: { has: ['dated'], lacks: ['signed-vague'], min: { trust: 1 } },

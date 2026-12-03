@@ -1,8 +1,10 @@
 // Lesson 3: "Is there another offer?" Hand-written, 29 November 2026; rewritten as a branching scene, 1 December 2026.
-// Sources: Getting to Yes (disclose a strong alternative; warn, do not threaten); Ury, Getting Past No; METHOD.md section 3.6 and the honesty rule.
+// Sources: Getting to Yes (chapter 6: say you have an alternative, and keep its figure when it is lower than they think;
+// Question 10: say it beside wanting to stay); Ury, Getting Past No; METHOD.md section 3.6 and the honesty rule.
 //
 // The scene branches:
 //   ask -> retract (if you deny or hint) -> figure -> letter (only if you inflate the figure) -> warn -> date
+// At figure the best reply keeps the figure private: it is ten thousand under your ask, and Tom would aim just above it.
 // A denial you do not take back ends the scene. Declining the figure at retract skips straight to warn.
 // Trust is how far Maya, and so Tom, can rely on what you say.
 export default {
@@ -95,8 +97,8 @@ export default {
     },
     {
       id: 'figure',
-      wins: 'the true figure is out, next to your own ask',
-      tick: 'The true figure, beside your ask',
+      wins: 'the offer is real to her, and the figure is still yours',
+      tick: 'The figure kept, honestly',
       scene: null,
       leadIns: {
         'ask.a': 'Can I ask how much?',
@@ -106,11 +108,12 @@ export default {
       },
       maya: 'Tom will ask me.',
       options: [
-        { id: 'a', kind: 'skill', approach: 'answer straight', grade: 'best', honest: true,
+        { id: 'a', kind: 'skill', approach: 'answer straight', grade: 'fine', honest: true,
           say: 'One thirty-eight, same level as now. My ask here is still Lead and one forty-eight.',
           reply: "One thirty-eight, and you still want one forty-eight. I'll give him both numbers.",
-          note: 'The true figure, with your own ask beside it. Say only one thirty-eight, and Tom can match it, skip the title, and call it done.',
-          other: 'The true figure, with your ask beside it.',
+          note: 'True, and Maya trusts you for it. But the offer is ten thousand under your ask, and now Tom knows what he has to beat.',
+          other: 'True, but shows Tom what he has to beat.',
+          cross: 'Tom knows what he has to beat',
           fx: { trust: 1 }, set: ['figure-out'], to: 'warn' },
         { id: 'b', kind: 'instinct', approach: 'fudge the number', grade: 'costly', honest: false,
           say: "It's around one forty-five. So you can see why I'm asking for more.",
@@ -119,13 +122,12 @@ export default {
           other: 'Not true, and one letter away from being caught.',
           cross: 'you gave a figure that is not true',
           set: ['fudged'], to: 'letter' },
-        { id: 'c', kind: 'skill', approach: 'decline without lying', grade: 'fine', honest: true,
-          say: "I'd rather keep the figure private. It's real, it's in writing, and it's more than I'm on.",
-          reply: "That's your right. Without a number, Tom may think it's a bluff.",
-          note: 'Honest, and allowed. But a hidden number can look like a bluff. The true one is safe if you say your ask straight after.',
-          other: 'Honest, but a hidden number can look like a bluff.',
-          cross: 'Tom may think it is a bluff',
-          set: ['vague'], to: 'warn' },
+        { id: 'c', kind: 'skill', approach: 'decline without lying', grade: 'best', honest: true,
+          say: "I'd rather keep the figure private. It's real, and it's in writing.",
+          reply: "That's your right. He'll assume it's near what you asked for, then.",
+          note: 'Nothing false. Tom will guess near your ask. The true figure is ten thousand lower, and would only show him what to beat.',
+          other: 'Honest, and Tom is left to guess high.',
+          fx: { trust: 1 }, to: 'warn' },
         { id: 'd', kind: 'instinct', approach: 'bargain from their number', grade: 'costly', honest: true,
           say: 'One thirty-eight. So if Tom can beat that, I will stay.',
           reply: 'Beat one thirty-eight. Okay. That I can probably do.',
@@ -260,15 +262,15 @@ export default {
     { id: 'caught', tone: 'bad', when: { has: ['fudged'], lacks: ['corrected'] },
       title: 'A figure Tom could check, and did',
       text: 'Tom asks around about what Halden pays at your level. It is not one forty-five. Your page is still good, but now every number on it gets checked twice.' },
-    { id: 'straight', tone: 'great', when: { has: ['disclosed', 'figure-out', 'warned', 'clock'], lacks: ['denied', 'threat', 'cheap', 'fudged', 'vague'], min: { trust: 2 } },
-      title: 'The truth, the figure and the date',
-      text: 'Tom hears about a real offer at one thirty-eight, your ask of one forty-eight beside it, a calm warning and a Thursday deadline. Nothing you said can be caught out, and nothing sounds like a threat.' },
+    { id: 'straight', tone: 'great', when: { has: ['disclosed', 'warned', 'clock'], lacks: ['denied', 'threat', 'cheap', 'fudged', 'vague', 'figure-out'], min: { trust: 2 } },
+      title: 'The truth and the date, with the figure kept',
+      text: 'Tom hears about a real offer in writing, your ask of one forty-eight, a calm warning and a Thursday deadline. He does not know the figure, so he has to aim at your ask. Nothing you said can be caught out.' },
     { id: 'cheap', tone: 'mixed', when: { has: ['cheap'] },
       title: 'Tom aims just above one thirty-eight',
       text: 'Tom heard what would keep you. On Monday the offer is one forty, no title. It beats Halden, just, and it is eight thousand under your ask.' },
     { id: 'clock', tone: 'good', when: { has: ['clock'], min: { trust: 1 } },
       title: 'A real clock, with a few loose ends',
-      text: 'Tom knows the offer is real and the date is Thursday. Some of what Maya passes on is vaguer or sharper than you would like, but he is working to your clock.' },
+      text: 'Tom knows the offer is real and the date is Thursday. Maya passes on more, or less, than you would like, but he is working to your clock.' },
     { id: 'drift', tone: 'mixed',
       title: "No clock on Tom's desk",
       text: 'Tom has your page, but no clear reason to hurry. Maya will chase him. Thursday is close, and you may hear on Friday afternoon, or not at all.' },
@@ -294,7 +296,7 @@ export default {
       ] },
   ],
   debrief: {
-    allWon: 'Tom knows there is a real offer, the true figure, and the real date. You did not threaten anyone, and nothing you said can be caught out.',
-    takeaway: 'say it plainly, keep your ask beside it, warn without threatening, give the real date.',
+    allWon: 'Tom knows there is a real offer and the real date, and has to guess the figure. You did not threaten anyone, and nothing you said can be caught out.',
+    takeaway: 'say the offer is real, keep a figure that is lower than they think, warn without threatening, give the real date.',
   },
 };

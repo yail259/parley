@@ -2,7 +2,8 @@
 // Sources: Getting to Yes (ask for the reasoning; objective criteria; options for mutual gain; separate the people from the problem); the seven elements (commitment).
 //
 // The scene branches. What you say decides how Tony answers, and what you end up paying:
-//   bill -> defend (if your first words sound like an accusation) or fair (if you offered to pay "whatever's fair")
+//   bill -> defend (if your first words sound like an accusation) or fair (if you offered to pay "whatever's fair":
+//   a good promise by the book, which then needs a measure, and the quote is the measure)
 //   -> pipe -> split -> invoice
 // Goodwill is whether Tony still wants to come back for the bathroom. Flags record the price and the paperwork.
 export default {
@@ -32,13 +33,13 @@ export default {
           note: 'Calm, one question. Now you know what the extra six hundred is for, and you can talk about it.',
           other: 'One calm question: what changed?',
           to: 'pipe' },
-        { id: 'b', kind: 'instinct', approach: 'leave it in their hands', grade: 'costly', honest: true,
+        { id: 'b', kind: 'skill', approach: 'promise to be fair', grade: 'fine', honest: true,
           say: "The quote was eight hundred. What changed? I'll pay whatever's fair, obviously.",
           reply: 'The pipe behind the valve was rotten. Two extra hours, plus parts.',
-          note: 'The question was right. Then you told the person who wrote the bill that he can decide what is fair.',
-          other: 'The right question, then a blank cheque.',
-          cross: 'you said "whatever\'s fair"',
-          set: ['blank-cheque'], to: 'fair' },
+          note: 'The right question, and a good promise. It is missing what fair is measured by, so Tony will supply that himself.',
+          other: 'The right question, and "fair" with no measure yet.',
+          cross: '"fair" had no measure yet',
+          to: 'fair' },
         { id: 'c', kind: 'instinct', approach: 'vent', grade: 'costly', honest: true,
           say: 'Fourteen hundred? The quote was eight. Are you serious?',
           reply: 'Mate, the pipe was rotten. You want it leaking again?',
@@ -107,7 +108,7 @@ export default {
           reply: 'Parts were two twenty. A grand and twenty, then. Fair enough.',
           note: 'You kept your word and gave "fair" a meaning you can both check: his own quote. He cannot argue with his own paperwork.',
           other: 'Gives "fair" a meaning: his own quote.',
-          set: ['fair-price', 'quote-used'], to: 'invoice' },
+          fx: { goodwill: 1 }, set: ['fair-price', 'quote-used'], to: 'invoice' },
         { id: 'b', kind: 'instinct', approach: 'take the first offer', grade: 'costly', honest: true,
           say: 'Okay, I did say that. Thirteen fifty it is, then.',
           reply: 'Good on you.',
@@ -260,7 +261,7 @@ export default {
     { id: 'dispute', tone: 'bad', when: { has: ['dispute'] },
       title: 'Collections, and no bathroom',
       text: 'You pay eight hundred for a job that included a new pipe. Tony sends the rest to collections, and you will need another plumber for the bathroom.' },
-    { id: 'strong', tone: 'great', when: { has: ['fair-price', 'written', 'quote-used'], lacks: ['blank-cheque'], min: { goodwill: 1 } },
+    { id: 'strong', tone: 'great', when: { has: ['fair-price', 'written', 'quote-used'], min: { goodwill: 1 } },
       title: 'Quote plus parts, on paper, bathroom booked',
       text: 'You paid $1,020: the quote, plus the parts you really got. The invoice says so, and Tony is coming back for the bathroom.' },
     { id: 'fair', tone: 'good', when: { has: ['fair-price'] },
